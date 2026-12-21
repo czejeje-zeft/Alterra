@@ -1,0 +1,20 @@
+{
+  "source": "Copernicus GLO-30 COG (cubic 1 m/px)",
+  "crs": "EPSG:32749",
+  "center_utm_m": [
+    311106.515,
+    9969910.201
+  ],
+  "size_m": 1024.0,
+  "resolution": [
+    1025,
+    1025
+  ],
+  "pixel_spacing_m": 1.0,
+  "elevation_min_m": -0.616,
+  "elevation_max_m": 14.198,
+  "elevation_mean_m": 2.772,
+  "vertical_scale_m": 14.814,
+  "raw_dtype": "float32",
+  "png_dtype": "uint16"
+}
