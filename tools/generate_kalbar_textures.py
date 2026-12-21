@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""Alterra Phase 2 — Procedural Calibrated PBR Texture Generator for Kalbar Flora & Peat Soil.
+"""Alterra Phase 3 — High-Resolution Calibrated PBR Texture Generator (2K Ground / 1K Flora & Water).
 
-Generates seamless 512x512 sRGB albedo (calibrated, no pure black/white),
-OpenGL +Y normal maps (derived from heightfields via Sobel gradients), and
-channel-packed ORM maps (R=AO, G=Roughness, B=Metallic=0 for dielectrics).
+Generates seamless PBR texture sets under `assets/textures/kalbar/`:
+  - 2048x2048 Ground Soil Sets (albedo sRGB, OpenGL +Y normal, ORM R=AO G=Rough B=Metal):
+      * ground_peat_litter     (dark tropical peat + veined fallen leaves + twigs)
+      * ground_moss_loam       (mossy wild-bush loam + organic crumbs)
+      * ground_dug_subsoil     (freshly excavated stratified wet peat-clay subsoil)
+      * ground_riverbed_silt   (dark saturated riverbed silt + alluvial ripples)
+  - 1024x1024 Seamless Water Wave Normals:
+      * water_normal_a.png, water_normal_b.png
+  - 1024x1024 Bark Sets:
+      * bark_meranti, bark_pulai, bark_palm, bark_mossy_log
+  - 1024x1024 Color-Bled RGBA Botanical Cutout Sets:
+      * foliage_canopy, foliage_palm_frond, foliage_mahang,
+        foliage_karamunting, foliage_fern, foliage_swamp_grass
 """
 
 from __future__ import annotations
@@ -13,28 +23,25 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter, sobel
+from scipy.ndimage import distance_transform_edt, sobel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEX_DIR = REPO_ROOT / "assets" / "textures" / "kalbar"
-SIZE = 512
+GROUND_RES = 2048
+DETAIL_RES = 1024
 
 
 def tileable_fbm(res: int, seed: int, octaves: list[tuple[int, float]]) -> np.ndarray:
-    """Fast seamless periodic fBM noise in [0, 1]."""
     rng = np.random.default_rng(seed)
     acc = np.zeros((res, res), dtype=np.float32)
     total_w = 0.0
     for freq, weight in octaves:
         grid = rng.random((freq, freq), dtype=np.float32)
-        # Tile-wrap via FFT/bicubic padding
         pad = 2
         tiled = np.pad(grid, pad, mode="wrap")
+        up_sz = int(res * (freq + 2 * pad) / freq)
         up = np.asarray(
-            Image.fromarray(tiled, mode="F").resize(
-                (int(res * (freq + 2 * pad) / freq), int(res * (freq + 2 * pad) / freq)),
-                resample=Image.Resampling.BICUBIC,
-            ),
+            Image.fromarray(tiled, mode="F").resize((up_sz, up_sz), resample=Image.Resampling.BICUBIC),
             dtype=np.float32,
         )
         margin = int(round(res * pad / freq))
@@ -44,293 +51,322 @@ def tileable_fbm(res: int, seed: int, octaves: list[tuple[int, float]]) -> np.nd
         acc += crop * weight
         total_w += weight
     acc /= max(total_w, 1e-6)
-    acc = (acc - acc.min()) / max(acc.max() - acc.min(), 1e-6)
-    return acc
+    return (acc - acc.min()) / max(acc.max() - acc.min(), 1e-6)
 
 
 def height_to_normal_gl(height: np.ndarray, strength: float = 4.0) -> np.ndarray:
-    """Convert [0,1] heightmap to OpenGL +Y tangent-space normal map uint8 RGB."""
     dx = sobel(height.astype(np.float32), axis=1, mode="wrap") * strength
     dy = sobel(height.astype(np.float32), axis=0, mode="wrap") * strength
     nx = -dx
-    ny = dy  # OpenGL +Y up (row index increases downward)
+    ny = dy  # OpenGL +Y up
     nz = np.ones_like(height, dtype=np.float32)
     inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
     rgb = np.stack([(nx * inv_len * 0.5 + 0.5), (ny * inv_len * 0.5 + 0.5), (nz * inv_len * 0.5 + 0.5)], axis=-1)
     return np.clip(rgb * 255.0, 0, 255).astype(np.uint8)
 
 
-def save_pbr_set(name: str, albedo_rgb: np.ndarray, height: np.ndarray, roughness: np.ndarray, ao: np.ndarray, normal_strength: float = 4.0) -> None:
+def bleed_rgb_into_alpha(rgb_f: np.ndarray, alpha_f: np.ndarray) -> np.ndarray:
+    """Nearest-neighbor color dilation into transparent texels to eliminate dark mipmap halos."""
+    mask = alpha_f > 0.1
+    if not np.any(mask):
+        return rgb_f
+    _, indices = distance_transform_edt(~mask, return_indices=True)
+    out = rgb_f.copy()
+    out[~mask] = rgb_f[indices[0][~mask], indices[1][~mask]]
+    return out
+
+
+def save_pbr_set(name: str, albedo: np.ndarray, height: np.ndarray, roughness: np.ndarray, ao: np.ndarray, normal_strength: float = 4.0) -> None:
     TEX_DIR.mkdir(parents=True, exist_ok=True)
-    # Enforce dielectric albedo limits (avoid pure #000000 / #FFFFFF)
-    if albedo_rgb.shape[2] == 3:
-        alb_u8 = np.clip(albedo_rgb * 255.0, 18, 232).astype(np.uint8)
-        Image.fromarray(alb_u8).save(TEX_DIR / f"{name}_albedo.png")
+    if albedo.shape[2] == 3:
+        alb_u8 = np.clip(albedo * 255.0, 20, 232).astype(np.uint8)
+        Image.fromarray(alb_u8).save(TEX_DIR / f"{name}_albedo.png", optimize=True)
     else:
-        alb_rgb = np.clip(albedo_rgb[:, :, :3] * 255.0, 18, 232).astype(np.uint8)
-        alpha = np.clip(albedo_rgb[:, :, 3] * 255.0, 0, 255).astype(np.uint8)
-        Image.fromarray(np.dstack([alb_rgb, alpha])).save(TEX_DIR / f"{name}_albedo.png")
+        bled = bleed_rgb_into_alpha(albedo[:, :, :3], albedo[:, :, 3])
+        alb_rgb = np.clip(bled * 255.0, 20, 232).astype(np.uint8)
+        alpha = np.clip(albedo[:, :, 3] * 255.0, 0, 255).astype(np.uint8)
+        Image.fromarray(np.dstack([alb_rgb, alpha])).save(TEX_DIR / f"{name}_albedo.png", optimize=True)
 
-    norm_u8 = height_to_normal_gl(height, strength=normal_strength)
-    Image.fromarray(norm_u8).save(TEX_DIR / f"{name}_normal.png")
-
-    orm = np.stack(
-        [
-            np.clip(ao * 255.0, 40, 255),
-            np.clip(roughness * 255.0, 35, 250),
-            np.zeros_like(ao),  # Dielectric metallic = 0
-        ],
-        axis=-1,
-    ).astype(np.uint8)
-    Image.fromarray(orm).save(TEX_DIR / f"{name}_orm.png")
+    Image.fromarray(height_to_normal_gl(height, strength=normal_strength)).save(TEX_DIR / f"{name}_normal.png", optimize=True)
+    orm = np.stack([
+        np.clip(ao * 255.0, 40, 255),
+        np.clip(roughness * 255.0, 32, 250),
+        np.zeros_like(ao),
+    ], axis=-1).astype(np.uint8)
+    Image.fromarray(orm).save(TEX_DIR / f"{name}_orm.png", optimize=True)
 
 
-def make_barks() -> None:
-    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) / SIZE
+def make_water_normals() -> None:
+    print("[TEX] Generating 1K seamless water wave normal maps ...")
+    y, x = np.mgrid[0:DETAIL_RES, 0:DETAIL_RES].astype(np.float32) / DETAIL_RES
+    # Layer A: primary wind waves + medium capillary ripples
+    n_a1 = tileable_fbm(DETAIL_RES, 801, [(6, 0.45), (14, 0.30), (32, 0.15), (64, 0.10)])
+    swell_a = 0.5 + 0.5 * np.sin((x * 5.0 + y * 2.0 + n_a1 * 0.9) * math.tau)
+    h_a = 0.55 * n_a1 + 0.45 * swell_a
+    Image.fromarray(height_to_normal_gl(h_a, strength=2.6)).save(TEX_DIR / "water_normal_a.png", optimize=True)
 
-    # 1. Meranti (deeply furrowed dark brown-gray dipterocarp bark + lower moss tint)
-    n_base = tileable_fbm(SIZE, 101, [(8, 0.45), (16, 0.30), (32, 0.15), (64, 0.10)])
-    furrow = 0.5 + 0.5 * np.sin((x * 18.0 + n_base * 2.2) * 2.0 * math.pi)
-    furrow = np.power(furrow, 0.65)
-    h = np.clip(0.65 * furrow + 0.35 * n_base, 0.0, 1.0)
-    moss = np.clip((tileable_fbm(SIZE, 102, [(6, 0.6), (16, 0.4)]) - 0.58) * 3.0, 0.0, 1.0)
-    bark_col = np.array([0.23, 0.17, 0.13]) * (0.68 + 0.62 * h[:, :, None])
-    moss_col = np.array([0.16, 0.25, 0.11])
-    alb = bark_col * (1.0 - 0.55 * moss[:, :, None]) + moss_col * (0.55 * moss[:, :, None])
-    save_pbr_set("bark_meranti", alb, h, 0.80 + 0.13 * (1.0 - h), 0.55 + 0.45 * h, normal_strength=6.5)
+    # Layer B: cross-ripples & fine capillary shimmer
+    n_b1 = tileable_fbm(DETAIL_RES, 802, [(8, 0.35), (20, 0.35), (48, 0.20), (96, 0.10)])
+    swell_b = 0.5 + 0.5 * np.sin((-x * 3.0 + y * 6.0 + n_b1 * 1.1) * math.tau)
+    h_b = 0.62 * n_b1 + 0.38 * swell_b
+    Image.fromarray(height_to_normal_gl(h_b, strength=2.2)).save(TEX_DIR / "water_normal_b.png", optimize=True)
 
-    # 2. Pulai / Ramin (paler warm gray-tan bark with fine lenticels)
-    n2 = tileable_fbm(SIZE, 103, [(6, 0.4), (16, 0.35), (48, 0.25)])
-    stripes = 0.5 + 0.5 * np.sin((x * 24.0 + n2 * 1.4) * 2.0 * math.pi)
-    h2 = np.clip(0.45 * stripes + 0.55 * n2, 0.0, 1.0)
+
+def make_grounds_2k() -> None:
+    print("[TEX] Generating 2K (2048x2048) ground soil PBR sets ...")
+    rng = np.random.default_rng(2201)
+    y, x = np.mgrid[0:GROUND_RES, 0:GROUND_RES].astype(np.float32) / GROUND_RES
+
+    # 1. Tropical peat litter (2K crisp fallen leaves + twigs + rich humus)
+    n_soil = tileable_fbm(GROUND_RES, 201, [(8, 0.35), (20, 0.30), (48, 0.20), (112, 0.15)])
+    n_grit = tileable_fbm(GROUND_RES, 202, [(64, 0.55), (160, 0.45)])
+    base = np.array([0.19, 0.135, 0.09]) * (0.65 + 0.55 * n_soil[:, :, None] + 0.18 * n_grit[:, :, None])
+    img = Image.fromarray(np.clip(base * 255, 20, 220).astype(np.uint8))
+    h_img = Image.fromarray(np.clip((0.65 * n_soil + 0.35 * n_grit) * 165, 0, 255).astype(np.uint8))
+    dr, dh = ImageDraw.Draw(img), ImageDraw.Draw(h_img)
+
+    # Fine twigs
+    for _ in range(280):
+        tx, ty = float(rng.uniform(0, GROUND_RES)), float(rng.uniform(0, GROUND_RES))
+        ang = float(rng.uniform(0, math.tau))
+        ln = float(rng.uniform(36, 125))
+        wd = int(rng.integers(3, 8))
+        x2, y2 = tx + math.cos(ang) * ln, ty + math.sin(ang) * ln
+        col = (int(rng.integers(58, 96)), int(rng.integers(42, 68)), int(rng.integers(26, 44)))
+        for ox in (-GROUND_RES, 0, GROUND_RES):
+            for oy in (-GROUND_RES, 0, GROUND_RES):
+                if -140 < tx + ox < GROUND_RES + 140 and -140 < ty + oy < GROUND_RES + 140:
+                    dr.line([(tx + ox, ty + oy), (x2 + ox, y2 + oy)], fill=col, width=wd)
+                    dh.line([(tx + ox, ty + oy), (x2 + ox, y2 + oy)], fill=int(rng.integers(180, 235)), width=wd)
+
+    # Fallen dipterocarp leaves with midrib
+    for _ in range(1600):
+        cx, cy = float(rng.uniform(0, GROUND_RES)), float(rng.uniform(0, GROUND_RES))
+        ang = float(rng.uniform(0, math.tau))
+        ln = float(rng.uniform(28, 72))
+        wd = float(rng.uniform(11, 28))
+        pts = []
+        for k in range(10):
+            t = k / 10.0 * math.tau
+            lx = math.cos(t) * ln * 0.5
+            ly = math.sin(t) * wd * 0.5 * (1.0 - 0.3 * max(0.0, math.cos(t)))
+            pts.append((cx + lx * math.cos(ang) - ly * math.sin(ang), cy + lx * math.sin(ang) + ly * math.cos(ang)))
+        dry = float(rng.uniform(0.0, 1.0))
+        col = (
+            int(58 + 72 * dry + rng.integers(-8, 8)),
+            int(44 + 46 * dry + rng.integers(-6, 8)),
+            int(20 + 24 * dry + rng.integers(-4, 6)),
+        )
+        hv = int(rng.integers(150, 245))
+        for ox in (-GROUND_RES, 0, GROUND_RES):
+            for oy in (-GROUND_RES, 0, GROUND_RES):
+                if -90 < cx + ox < GROUND_RES + 90 and -90 < cy + oy < GROUND_RES + 90:
+                    spts = [(p[0] + ox, p[1] + oy) for p in pts]
+                    dr.polygon(spts, fill=col)
+                    dh.polygon(spts, fill=hv)
+
+    alb1 = np.asarray(img, dtype=np.float32) / 255.0
+    h1 = np.asarray(h_img.filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
+    save_pbr_set("ground_peat_litter", alb1, h1, 0.78 + 0.16 * (1.0 - h1), 0.48 + 0.52 * h1, normal_strength=4.2)
+
+    # 2. Wild bush moss & organic loam (2K)
+    n_g = tileable_fbm(GROUND_RES, 203, [(8, 0.35), (24, 0.30), (64, 0.20), (144, 0.15)])
+    n_m = tileable_fbm(GROUND_RES, 204, [(6, 0.45), (18, 0.35), (48, 0.20)])
+    soil_c = np.array([0.22, 0.165, 0.105])
+    moss_c = np.array([0.19, 0.31, 0.115])
+    mix = np.clip((n_m - 0.25) * 1.85, 0.0, 1.0)
+    alb2 = (soil_c * (1.0 - mix[:, :, None]) + moss_c * mix[:, :, None]) * (0.72 + 0.52 * n_g[:, :, None])
+    save_pbr_set("ground_moss_loam", alb2, 0.55 * n_g + 0.45 * mix, 0.80 + 0.14 * (1.0 - n_g), 0.54 + 0.46 * n_g, normal_strength=3.6)
+
+    # 3. Freshly excavated stratified peat-clay subsoil (2K — revealed when digging parit!)
+    n_sub = tileable_fbm(GROUND_RES, 205, [(6, 0.35), (16, 0.30), (48, 0.20), (128, 0.15)])
+    strata = 0.5 + 0.5 * np.sin((y * 14.0 + n_sub * 1.8) * math.tau)
+    clay_c = np.array([0.29, 0.20, 0.12])  # Warm wet Bornean peat-clay
+    peat_band = np.array([0.14, 0.095, 0.065])  # Dark decomposed organic peat seam
+    alb3 = peat_band * (1.0 - strata[:, :, None]) + clay_c * strata[:, :, None]
+    alb3 *= (0.76 + 0.46 * n_sub[:, :, None])
+    h3 = np.clip(0.58 * n_sub + 0.42 * strata, 0.0, 1.0)
+    save_pbr_set("ground_dug_subsoil", alb3, h3, 0.52 + 0.28 * (1.0 - h3), 0.46 + 0.54 * h3, normal_strength=5.2)
+
+    # 4. Saturated riverbed silt & alluvial ripples (2K)
+    n_silt = tileable_fbm(GROUND_RES, 206, [(8, 0.40), (24, 0.30), (64, 0.20), (128, 0.10)])
+    ripples = 0.5 + 0.5 * np.sin((x * 16.0 + n_silt * 1.5) * math.tau)
+    h4 = np.clip(0.45 * n_silt + 0.55 * ripples, 0.0, 1.0)
+    alb4 = np.array([0.12, 0.10, 0.075]) * (0.75 + 0.48 * h4[:, :, None])
+    save_pbr_set("ground_riverbed_silt", alb4, h4, 0.26 + 0.22 * (1.0 - h4), 0.55 + 0.45 * h4, normal_strength=3.4)
+
+
+def make_barks_1k() -> None:
+    print("[TEX] Generating 1K (1024x1024) bark PBR sets ...")
+    y, x = np.mgrid[0:DETAIL_RES, 0:DETAIL_RES].astype(np.float32) / DETAIL_RES
+
+    n_base = tileable_fbm(DETAIL_RES, 101, [(8, 0.35), (20, 0.30), (48, 0.20), (96, 0.15)])
+    furrow = np.power(0.5 + 0.5 * np.sin((x * 20.0 + n_base * 2.1) * math.tau), 0.62)
+    h = np.clip(0.66 * furrow + 0.34 * n_base, 0.0, 1.0)
+    moss = np.clip((tileable_fbm(DETAIL_RES, 102, [(6, 0.55), (18, 0.45)]) - 0.56) * 3.0, 0.0, 1.0)
+    alb = np.array([0.23, 0.17, 0.13]) * (0.68 + 0.62 * h[:, :, None])
+    alb = alb * (1.0 - 0.55 * moss[:, :, None]) + np.array([0.16, 0.26, 0.11]) * (0.55 * moss[:, :, None])
+    save_pbr_set("bark_meranti", alb, h, 0.78 + 0.15 * (1.0 - h), 0.50 + 0.50 * h, normal_strength=6.8)
+
+    n2 = tileable_fbm(DETAIL_RES, 103, [(8, 0.4), (24, 0.35), (64, 0.25)])
+    stripes = 0.5 + 0.5 * np.sin((x * 26.0 + n2 * 1.4) * math.tau)
+    h2 = np.clip(0.42 * stripes + 0.58 * n2, 0.0, 1.0)
     alb2 = np.array([0.36, 0.31, 0.25]) * (0.76 + 0.42 * h2[:, :, None])
-    save_pbr_set("bark_pulai", alb2, h2, 0.72 + 0.16 * (1.0 - h2), 0.68 + 0.32 * h2, normal_strength=4.2)
+    save_pbr_set("bark_pulai", alb2, h2, 0.70 + 0.18 * (1.0 - h2), 0.66 + 0.34 * h2, normal_strength=4.5)
 
-    # 3. Nibung Palm (distinct horizontal leaf-scar rings)
-    n3 = tileable_fbm(SIZE, 104, [(8, 0.5), (24, 0.3), (64, 0.2)])
-    rings = 0.5 + 0.5 * np.sin((y * 26.0 + n3 * 0.6) * 2.0 * math.pi)
-    rings = np.power(rings, 2.2)
+    n3 = tileable_fbm(DETAIL_RES, 104, [(8, 0.45), (24, 0.30), (64, 0.25)])
+    rings = np.power(0.5 + 0.5 * np.sin((y * 28.0 + n3 * 0.55) * math.tau), 2.2)
     h3 = np.clip(0.60 * (1.0 - rings) + 0.40 * n3, 0.0, 1.0)
     alb3 = np.array([0.30, 0.26, 0.21]) * (0.72 + 0.45 * (1.0 - rings[:, :, None]))
-    save_pbr_set("bark_palm", alb3, h3, 0.76 + 0.14 * n3, 0.55 + 0.45 * h3, normal_strength=5.5)
+    save_pbr_set("bark_palm", alb3, h3, 0.75 + 0.15 * n3, 0.52 + 0.48 * h3, normal_strength=5.8)
 
-    # 4. Fallen mossy decaying log
-    n4 = tileable_fbm(SIZE, 105, [(6, 0.45), (16, 0.35), (48, 0.20)])
-    moss4 = np.clip((tileable_fbm(SIZE, 106, [(5, 0.55), (12, 0.45)]) - 0.38) * 2.6, 0.0, 1.0)
-    bark4 = np.array([0.19, 0.13, 0.09]) * (0.70 + 0.55 * n4[:, :, None])
-    moss_c4 = np.array([0.17, 0.29, 0.10]) * (0.75 + 0.45 * n4[:, :, None])
-    alb4 = bark4 * (1.0 - moss4[:, :, None]) + moss_c4 * moss4[:, :, None]
-    save_pbr_set("bark_mossy_log", alb4, 0.6 * n4 + 0.4 * moss4, 0.78 + 0.16 * moss4, 0.50 + 0.50 * n4, normal_strength=6.0)
+    n4 = tileable_fbm(DETAIL_RES, 105, [(8, 0.40), (20, 0.35), (56, 0.25)])
+    moss4 = np.clip((tileable_fbm(DETAIL_RES, 106, [(6, 0.55), (16, 0.45)]) - 0.36) * 2.7, 0.0, 1.0)
+    alb4 = np.array([0.19, 0.13, 0.09]) * (0.70 + 0.55 * n4[:, :, None])
+    alb4 = alb4 * (1.0 - moss4[:, :, None]) + np.array([0.17, 0.30, 0.10]) * (0.75 + 0.45 * n4[:, :, None]) * moss4[:, :, None]
+    save_pbr_set("bark_mossy_log", alb4, 0.58 * n4 + 0.42 * moss4, 0.76 + 0.18 * moss4, 0.48 + 0.52 * n4, normal_strength=6.2)
 
 
-def make_grounds() -> None:
-    rng = np.random.default_rng(202)
-    # 1. Tropical peat soil + fallen brown rainforest leaf litter
-    n_soil = tileable_fbm(SIZE, 201, [(6, 0.45), (16, 0.30), (32, 0.15), (64, 0.10)])
-    base = np.array([0.21, 0.15, 0.10]) * (0.68 + 0.62 * n_soil[:, :, None])
-    img = Image.fromarray(np.clip(base * 255, 18, 220).astype(np.uint8))
-    h_img = Image.fromarray(np.clip(n_soil * 180, 0, 255).astype(np.uint8))
-    draw = ImageDraw.Draw(img)
-    hdraw = ImageDraw.Draw(h_img)
-    for _ in range(420):
-        cx, cy = int(rng.integers(0, SIZE)), int(rng.integers(0, SIZE))
-        ang = float(rng.uniform(0, math.pi * 2))
-        ln = float(rng.uniform(10, 28))
-        wd = float(rng.uniform(4, 10))
-        pts = []
-        for k in range(8):
-            t = k / 8.0 * 2.0 * math.pi
-            lx = math.cos(t) * ln * 0.5
-            ly = math.sin(t) * wd * 0.5
-            px = cx + lx * math.cos(ang) - ly * math.sin(ang)
-            py = cy + lx * math.sin(ang) + ly * math.cos(ang)
-            pts.append((px, py))
-        col_r = int(rng.integers(62, 128))
-        col_g = int(rng.integers(48, 96))
-        col_b = int(rng.integers(24, 52))
-        for ox in (-SIZE, 0, SIZE):
-            for oy in (-SIZE, 0, SIZE):
-                spts = [(p[0] + ox, p[1] + oy) for p in pts]
-                draw.polygon(spts, fill=(col_r, col_g, col_b))
-                hdraw.polygon(spts, fill=int(rng.integers(140, 240)))
-    alb = np.asarray(img, dtype=np.float32) / 255.0
-    h = np.asarray(h_img.filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
-    save_pbr_set("ground_peat_litter", alb, h, 0.78 + 0.17 * (1.0 - h), 0.50 + 0.50 * h, normal_strength=4.5)
-
-    # 2. Wild bush moss & grassy loam
-    n_g = tileable_fbm(SIZE, 203, [(6, 0.4), (16, 0.35), (48, 0.25)])
-    n_m = tileable_fbm(SIZE, 204, [(8, 0.55), (24, 0.45)])
-    soil_c = np.array([0.23, 0.18, 0.11])
-    moss_c = np.array([0.20, 0.31, 0.12])
-    mix = np.clip((n_m - 0.22) * 1.65, 0.0, 1.0)
-    alb_g = (soil_c * (1.0 - mix[:, :, None]) + moss_c * mix[:, :, None]) * (0.75 + 0.48 * n_g[:, :, None])
-    save_pbr_set("ground_moss_loam", alb_g, n_g, 0.80 + 0.15 * (1.0 - n_g), 0.58 + 0.42 * n_g, normal_strength=3.8)
-
-
-def draw_leaf_shape(draw_rgb, draw_a, draw_h, cx, cy, length, width, angle, color, vein_h=210):
+def draw_leaf(dr, da, dh, cx, cy, length, width, angle, color, vein_h=215):
     pts = []
-    n = 14
-    for i in range(n):
-        t = i / n * 2.0 * math.pi
-        # Pointed elliptical tropical leaf
+    for i in range(16):
+        t = i / 16.0 * math.tau
         rx = math.cos(t) * length * 0.5
-        taper = 1.0 - 0.32 * max(0.0, math.cos(t))
-        ry = math.sin(t) * width * 0.5 * taper
-        px = cx + rx * math.cos(angle) - ry * math.sin(angle)
-        py = cy + rx * math.sin(angle) + ry * math.cos(angle)
-        pts.append((px, py))
-    draw_rgb.polygon(pts, fill=color)
-    draw_a.polygon(pts, fill=255)
-    draw_h.polygon(pts, fill=vein_h)
-    # Central midrib vein
-    x0 = cx - math.cos(angle) * length * 0.45
-    y0 = cy - math.sin(angle) * length * 0.45
-    x1 = cx + math.cos(angle) * length * 0.46
-    y1 = cy + math.sin(angle) * length * 0.46
-    vein_col = tuple(min(230, c + 18) for c in color)
-    draw_rgb.line([(x0, y0), (x1, y1)], fill=vein_col, width=2)
-    draw_h.line([(x0, y0), (x1, y1)], fill=250, width=2)
+        ry = math.sin(t) * width * 0.5 * (1.0 - 0.34 * max(0.0, math.cos(t)))
+        pts.append((cx + rx * math.cos(angle) - ry * math.sin(angle), cy + rx * math.sin(angle) + ry * math.cos(angle)))
+    dr.polygon(pts, fill=color)
+    da.polygon(pts, fill=255)
+    dh.polygon(pts, fill=vein_h)
+    vein_col = tuple(min(225, c + 20) for c in color)
+    x0, y0 = cx - math.cos(angle) * length * 0.46, cy - math.sin(angle) * length * 0.46
+    x1, y1 = cx + math.cos(angle) * length * 0.46, cy + math.sin(angle) * length * 0.46
+    dr.line([(x0, y0), (x1, y1)], fill=vein_col, width=3)
+    dh.line([(x0, y0), (x1, y1)], fill=250, width=3)
+    # Lateral leaf veins
+    for k in range(-3, 4):
+        frac = k * 0.12
+        vx, vy = cx + math.cos(angle) * length * frac, cy + math.sin(angle) * length * frac
+        for side in (-1, 1):
+            la = angle + side * 0.75
+            ex, ey = vx + math.cos(la) * width * 0.34, vy + math.sin(la) * width * 0.34
+            dr.line([(vx, vy), (ex, ey)], fill=vein_col, width=1)
+            dh.line([(vx, vy), (ex, ey)], fill=236, width=1)
 
 
-def make_foliage_branch_spray(name: str, seed: int, count: int, leaf_len: tuple[float, float], leaf_w: tuple[float, float], base_rgb: tuple[int, int, int], flowers: bool = False) -> None:
+def make_foliage_branch(name: str, seed: int, count: int, leaf_len: tuple[float, float], leaf_w: tuple[float, float], base_rgb: tuple[int, int, int], flowers: bool = False) -> None:
     rng = np.random.default_rng(seed)
-    rgb = Image.new("RGB", (SIZE, SIZE), base_rgb)
-    alpha = Image.new("L", (SIZE, SIZE), 0)
-    h_img = Image.new("L", (SIZE, SIZE), 100)
+    rgb = Image.new("RGB", (DETAIL_RES, DETAIL_RES), base_rgb)
+    alpha = Image.new("L", (DETAIL_RES, DETAIL_RES), 0)
+    h_img = Image.new("L", (DETAIL_RES, DETAIL_RES), 100)
     dr, da, dh = ImageDraw.Draw(rgb), ImageDraw.Draw(alpha), ImageDraw.Draw(h_img)
 
-    # Central woody twig curving up
-    cx, cy = SIZE * 0.5, SIZE * 0.94
-    twig_pts = [(cx, cy), (cx - 10, SIZE * 0.65), (cx + 8, SIZE * 0.36), (cx, SIZE * 0.14)]
-    dr.line(twig_pts, fill=(78, 60, 42), width=6)
-    da.line(twig_pts, fill=255, width=6)
-    dh.line(twig_pts, fill=190, width=6)
+    cx = DETAIL_RES * 0.5
+    twig = [(cx, DETAIL_RES * 0.96), (cx - 20, DETAIL_RES * 0.65), (cx + 16, DETAIL_RES * 0.36), (cx, DETAIL_RES * 0.12)]
+    dr.line(twig, fill=(82, 62, 42), width=10)
+    da.line(twig, fill=255, width=10)
+    dh.line(twig, fill=190, width=10)
 
     for i in range(count):
         t = float(rng.uniform(0.08, 0.94))
-        sx = cx + math.sin(t * 5.0) * 18.0
-        sy = SIZE * (0.90 - t * 0.76)
+        sx = cx + math.sin(t * 5.0) * 34.0
+        sy = DETAIL_RES * (0.90 - t * 0.76)
         side = -1 if i % 2 == 0 else 1
         ang = -math.pi * 0.5 + side * float(rng.uniform(0.32, 1.32)) + float(rng.uniform(-0.18, 0.18))
-        ln = float(rng.uniform(leaf_len[0], leaf_len[1])) * (1.0 - 0.25 * t)
+        ln = float(rng.uniform(leaf_len[0], leaf_len[1])) * (1.0 - 0.24 * t)
         wd = float(rng.uniform(leaf_w[0], leaf_w[1])) * (1.0 - 0.20 * t)
-        ox = sx + math.cos(ang) * ln * 0.48
-        oy = sy + math.sin(ang) * ln * 0.48
-        jitter = rng.integers(-18, 22, size=3)
-        col = (
-            int(np.clip(base_rgb[0] + jitter[0], 26, 130)),
-            int(np.clip(base_rgb[1] + jitter[1], 46, 165)),
-            int(np.clip(base_rgb[2] + jitter[2], 18, 95)),
-        )
-        dr.line([(sx, sy), (ox, oy)], fill=(78, 66, 44), width=3)
-        da.line([(sx, sy), (ox, oy)], fill=255, width=3)
-        draw_leaf_shape(dr, da, dh, ox, oy, ln, wd, ang, col, vein_h=int(rng.integers(175, 235)))
+        ox, oy = sx + math.cos(ang) * ln * 0.48, sy + math.sin(ang) * ln * 0.48
+        j = rng.integers(-18, 22, size=3)
+        col = tuple(int(np.clip(base_rgb[k] + j[k], 26, 175)) for k in range(3))
+        dr.line([(sx, sy), (ox, oy)], fill=(78, 66, 44), width=5)
+        da.line([(sx, sy), (ox, oy)], fill=255, width=5)
+        draw_leaf(dr, da, dh, ox, oy, ln, wd, ang, col, vein_h=int(rng.integers(175, 235)))
 
     if flowers:
-        # Subtle wild violet-pink Melastoma (Karamunting) blossoms
-        for _ in range(7):
-            fx = float(rng.uniform(SIZE * 0.25, SIZE * 0.75))
-            fy = float(rng.uniform(SIZE * 0.18, SIZE * 0.60))
+        for _ in range(9):
+            fx, fy = float(rng.uniform(DETAIL_RES * 0.22, DETAIL_RES * 0.78)), float(rng.uniform(DETAIL_RES * 0.16, DETAIL_RES * 0.62))
             for k in range(5):
-                pa = k * (2.0 * math.pi / 5.0) + 0.2
-                px = fx + math.cos(pa) * 9.0
-                py = fy + math.sin(pa) * 9.0
-                dr.ellipse([px - 7, py - 7, px + 7, py + 7], fill=(168, 96, 152))
-                da.ellipse([px - 7, py - 7, px + 7, py + 7], fill=255)
-                dh.ellipse([px - 7, py - 7, px + 7, py + 7], fill=240)
-            dr.ellipse([fx - 4, fy - 4, fx + 4, fy + 4], fill=(210, 192, 92))
-            da.ellipse([fx - 4, fy - 4, fx + 4, fy + 4], fill=255)
+                pa = k * (math.tau / 5.0) + 0.2
+                px, py = fx + math.cos(pa) * 18.0, fy + math.sin(pa) * 18.0
+                dr.ellipse([px - 14, py - 14, px + 14, py + 14], fill=(176, 98, 158))
+                da.ellipse([px - 14, py - 14, px + 14, py + 14], fill=255)
+                dh.ellipse([px - 14, py - 14, px + 14, py + 14], fill=242)
+            dr.ellipse([fx - 8, fy - 8, fx + 8, fy + 8], fill=(216, 196, 94))
+            da.ellipse([fx - 8, fy - 8, fx + 8, fy + 8], fill=255)
 
-    # Bleed leaf color into transparent background so mipmaps never get dark halos
     rgba = np.dstack([np.asarray(rgb, dtype=np.float32) / 255.0, np.asarray(alpha, dtype=np.float32) / 255.0])
     h = np.asarray(h_img.filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
-    save_pbr_set(name, rgba, h, 0.44 + 0.14 * (1.0 - h), 0.62 + 0.38 * h, normal_strength=2.8)
+    save_pbr_set(name, rgba, h, 0.40 + 0.16 * (1.0 - h), 0.62 + 0.38 * h, normal_strength=2.8)
 
 
 def make_pinnate_frond(name: str, seed: int, pairs: int, leaflet_w: float, base_rgb: tuple[int, int, int]) -> None:
     rng = np.random.default_rng(seed)
-    rgb = Image.new("RGB", (SIZE, SIZE), base_rgb)
-    alpha = Image.new("L", (SIZE, SIZE), 0)
-    h_img = Image.new("L", (SIZE, SIZE), 100)
+    rgb = Image.new("RGB", (DETAIL_RES, DETAIL_RES), base_rgb)
+    alpha = Image.new("L", (DETAIL_RES, DETAIL_RES), 0)
+    h_img = Image.new("L", (DETAIL_RES, DETAIL_RES), 100)
     dr, da, dh = ImageDraw.Draw(rgb), ImageDraw.Draw(alpha), ImageDraw.Draw(h_img)
-
-    # Central rachis stem
-    dr.line([(SIZE * 0.5, SIZE * 0.98), (SIZE * 0.5, SIZE * 0.04)], fill=(68, 86, 40), width=7)
-    da.line([(SIZE * 0.5, SIZE * 0.98), (SIZE * 0.5, SIZE * 0.04)], fill=255, width=7)
-    dh.line([(SIZE * 0.5, SIZE * 0.98), (SIZE * 0.5, SIZE * 0.04)], fill=220, width=7)
-
+    dr.line([(DETAIL_RES * 0.5, DETAIL_RES * 0.98), (DETAIL_RES * 0.5, DETAIL_RES * 0.04)], fill=(68, 88, 40), width=12)
+    da.line([(DETAIL_RES * 0.5, DETAIL_RES * 0.98), (DETAIL_RES * 0.5, DETAIL_RES * 0.04)], fill=255, width=12)
+    dh.line([(DETAIL_RES * 0.5, DETAIL_RES * 0.98), (DETAIL_RES * 0.5, DETAIL_RES * 0.04)], fill=220, width=12)
     for i in range(pairs):
         t = i / max(pairs - 1, 1)
-        y = SIZE * (0.92 - t * 0.84)
-        envelope = math.sin(min(1.0, max(0.08, t)) * math.pi * 0.95)
-        ln = SIZE * (0.12 + 0.34 * envelope)
+        y = DETAIL_RES * (0.92 - t * 0.84)
+        ln = DETAIL_RES * (0.12 + 0.34 * math.sin(min(1.0, max(0.08, t)) * math.pi * 0.95))
         for side in (-1, 1):
             ang = (-math.pi * 0.14 if side == 1 else math.pi + math.pi * 0.14) + float(rng.uniform(-0.04, 0.04))
-            ox = SIZE * 0.5 + math.cos(ang) * ln * 0.5
-            oy = y + math.sin(ang) * ln * 0.5
+            ox, oy = DETAIL_RES * 0.5 + math.cos(ang) * ln * 0.5, y + math.sin(ang) * ln * 0.5
             j = rng.integers(-14, 16, size=3)
-            col = (
-                int(np.clip(base_rgb[0] + j[0], 28, 128)),
-                int(np.clip(base_rgb[1] + j[1], 52, 168)),
-                int(np.clip(base_rgb[2] + j[2], 20, 88)),
-            )
-            draw_leaf_shape(dr, da, dh, ox, oy, ln, leaflet_w, ang, col, vein_h=215)
-
+            col = tuple(int(np.clip(base_rgb[k] + j[k], 28, 170)) for k in range(3))
+            draw_leaf(dr, da, dh, ox, oy, ln, leaflet_w, ang, col, vein_h=215)
     rgba = np.dstack([np.asarray(rgb, dtype=np.float32) / 255.0, np.asarray(alpha, dtype=np.float32) / 255.0])
     h = np.asarray(h_img.filter(ImageFilter.GaussianBlur(0.6)), dtype=np.float32) / 255.0
-    save_pbr_set(name, rgba, h, 0.42 + 0.15 * (1.0 - h), 0.65 + 0.35 * h, normal_strength=2.5)
+    save_pbr_set(name, rgba, h, 0.38 + 0.16 * (1.0 - h), 0.64 + 0.36 * h, normal_strength=2.5)
 
 
 def make_swamp_grass() -> None:
     rng = np.random.default_rng(309)
-    base_rgb = (78, 108, 44)
-    rgb = Image.new("RGB", (SIZE, SIZE), base_rgb)
-    alpha = Image.new("L", (SIZE, SIZE), 0)
-    h_img = Image.new("L", (SIZE, SIZE), 100)
+    rgb = Image.new("RGB", (DETAIL_RES, DETAIL_RES), (78, 108, 44))
+    alpha = Image.new("L", (DETAIL_RES, DETAIL_RES), 0)
+    h_img = Image.new("L", (DETAIL_RES, DETAIL_RES), 100)
     dr, da, dh = ImageDraw.Draw(rgb), ImageDraw.Draw(alpha), ImageDraw.Draw(h_img)
-
-    for _ in range(34):
-        x0 = float(rng.uniform(SIZE * 0.14, SIZE * 0.86))
-        y0 = SIZE - 2
-        lean = float(rng.uniform(-95, 95))
-        height = float(rng.uniform(SIZE * 0.45, SIZE * 0.92))
-        w0 = float(rng.uniform(8, 16))
-        segs = 10
+    for _ in range(42):
+        x0, y0 = float(rng.uniform(DETAIL_RES * 0.12, DETAIL_RES * 0.88)), DETAIL_RES - 2
+        lean = float(rng.uniform(-190, 190))
+        height = float(rng.uniform(DETAIL_RES * 0.45, DETAIL_RES * 0.93))
+        w0 = float(rng.uniform(14, 28))
         left_pts, right_pts = [], []
-        for s in range(segs + 1):
-            t = s / segs
+        for s in range(12):
+            t = s / 11.0
             bx = x0 + lean * (t ** 1.65)
             by = y0 - height * t + (t ** 2.6) * abs(lean) * 0.25
             hw = w0 * 0.5 * (1.0 - t * 0.92)
             left_pts.append((bx - hw, by))
             right_pts.append((bx + hw, by))
-        poly = left_pts + right_pts[::-1]
-        # Golden-olive wild alang-alang tint variance
         dry = float(rng.uniform(0.0, 0.45))
         col = (
             int(np.clip(62 + 88 * dry + rng.integers(-8, 12), 36, 178)),
             int(np.clip(98 + 42 * dry + rng.integers(-8, 12), 58, 166)),
             int(np.clip(36 + 18 * dry + rng.integers(-6, 8), 22, 82)),
         )
-        dr.polygon(poly, fill=col)
-        da.polygon(poly, fill=255)
-        dh.polygon(poly, fill=int(rng.integers(170, 240)))
-
+        dr.polygon(left_pts + right_pts[::-1], fill=col)
+        da.polygon(left_pts + right_pts[::-1], fill=255)
+        dh.polygon(left_pts + right_pts[::-1], fill=int(rng.integers(170, 240)))
     rgba = np.dstack([np.asarray(rgb, dtype=np.float32) / 255.0, np.asarray(alpha, dtype=np.float32) / 255.0])
     h = np.asarray(h_img.filter(ImageFilter.GaussianBlur(0.6)), dtype=np.float32) / 255.0
-    save_pbr_set("foliage_swamp_grass", rgba, h, 0.52 + 0.16 * (1.0 - h), 0.60 + 0.40 * h, normal_strength=2.2)
+    save_pbr_set("foliage_swamp_grass", rgba, h, 0.48 + 0.16 * (1.0 - h), 0.60 + 0.40 * h, normal_strength=2.2)
 
 
 def main() -> None:
-    make_barks()
-    make_grounds()
-    make_foliage_branch_spray("foliage_canopy", seed=301, count=26, leaf_len=(85, 130), leaf_w=(34, 54), base_rgb=(54, 90, 38))
-    make_pinnate_frond("foliage_palm_frond", seed=302, pairs=19, leaflet_w=17.0, base_rgb=(58, 96, 39))
-    make_foliage_branch_spray("foliage_mahang", seed=303, count=18, leaf_len=(110, 155), leaf_w=(66, 98), base_rgb=(74, 114, 44))
-    make_foliage_branch_spray("foliage_karamunting", seed=304, count=30, leaf_len=(64, 98), leaf_w=(26, 42), base_rgb=(64, 98, 42), flowers=True)
-    make_pinnate_frond("foliage_fern", seed=305, pairs=16, leaflet_w=23.0, base_rgb=(66, 112, 42))
+    make_grounds_2k()
+    make_water_normals()
+    make_barks_1k()
+    print("[TEX] Generating 1K (1024x1024) color-bled botanical foliage cutouts ...")
+    make_foliage_branch("foliage_canopy", seed=301, count=28, leaf_len=(168, 256), leaf_w=(66, 108), base_rgb=(54, 92, 38))
+    make_pinnate_frond("foliage_palm_frond", seed=302, pairs=21, leaflet_w=33.0, base_rgb=(58, 98, 39))
+    make_foliage_branch("foliage_mahang", seed=303, count=20, leaf_len=(216, 308), leaf_w=(130, 194), base_rgb=(74, 116, 44))
+    make_foliage_branch("foliage_karamunting", seed=304, count=32, leaf_len=(126, 194), leaf_w=(52, 84), base_rgb=(64, 100, 42), flowers=True)
+    make_pinnate_frond("foliage_fern", seed=305, pairs=18, leaflet_w=44.0, base_rgb=(66, 114, 42))
     make_swamp_grass()
-    print(f"TEXTURES_OK count={len(list(TEX_DIR.glob('*.png')))} dir={TEX_DIR}")
+    print(f"TEXTURES_V2_OK count={len(list(TEX_DIR.glob('*.png')))} dir={TEX_DIR}")
 
 
 if __name__ == "__main__":
