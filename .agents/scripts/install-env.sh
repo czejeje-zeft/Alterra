@@ -23,6 +23,8 @@ export PATH="${LOCAL_BIN}:${VENV_DIR}/bin:${PATH}"
 APT_PACKAGES=(
   blender
   python3-numpy
+  python3-pil
+  python3-pyproj
   ffmpeg
   imagemagick
   xvfb
@@ -105,6 +107,11 @@ fi
 # Optional MuJoCo physics verifier (prebuilt wheel only)
 if ! "${VENV_DIR}/bin/python" -c "import mujoco" >/dev/null 2>&1; then
   "${VENV_DIR}/bin/pip" install --only-binary=:all: mujoco || echo "Note: optional mujoco wheel unavailable; skipping."
+fi
+
+# 7. Install repo plugins (Godot 4.8 addons, BlenderGIS, Python GIS/solar, Web 3D deps)
+if [ -f "tools/install_plugins.sh" ]; then
+  bash tools/install_plugins.sh
 fi
 
 echo "Alterra game-dev environment ready."

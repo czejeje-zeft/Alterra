@@ -1,0 +1,100 @@
+{
+  "project": "Alterra",
+  "goal": "Hyperrealistic real-world recreation (initial 6,500 m² parcel from Google Earth coordinates) with tiled future expansion and flexible second-life avatar sandbox (crafting, gardening, fishing, extensible activities).",
+  "godot": {
+    "engine_version": "4.8-stable",
+    "physics_engine": "Jolt Physics",
+    "addons": [
+      {
+        "name": "terrain_3d",
+        "repo": "TokisanGames/Terrain3D",
+        "version": "v1.1.0-stable",
+        "asset": "Terrain3D_v1.1.0-stable.zip",
+        "purpose": "High-detail GPU clipmap terrain, 32-bit heightmaps, foliage particle grass, ocean mesh & displacement, streaming regions for km² future expansion"
+      },
+      {
+        "name": "sky_3d",
+        "repo": "TokisanGames/Sky3D",
+        "version": "v2.1.0",
+        "asset": "Sky3D_v2.1.0.zip",
+        "purpose": "Physical atmospheric scattering sky, volumetric clouds, real latitude/longitude sun & moon cycles for lighting and plant growth"
+      },
+      {
+        "name": "limboai",
+        "repo": "limbonaut/limboai",
+        "version": "v1.9.0",
+        "asset": "limboai+v1.9.0.gdextension-4.8.zip",
+        "purpose": "C++ GDExtension Behavior Trees & State Machines for fish, wildlife, NPCs, and autonomous systems"
+      },
+      {
+        "name": "gut",
+        "repo": "bitwes/Gut",
+        "version": "v9.7.1",
+        "source_zip": "https://github.com/bitwes/Gut/archive/refs/tags/v9.7.1.zip",
+        "purpose": "Automated headless unit testing for SI physics, GIS geo-anchor math, and activity systems"
+      },
+      {
+        "name": "alterra_core",
+        "path": "godot/addons/alterra_core",
+        "version": "0.1.0",
+        "purpose": "Tracked core addon providing AlterraGeoAnchor (WGS84 <-> SI meters, 128 m chunk grid) and AlterraActivityRegistry (crafting, gardening, fishing, extensible activities)"
+      }
+    ]
+  },
+  "blender": {
+    "engine_version": "4.0.2",
+    "addons": [
+      {
+        "name": "BlenderGIS",
+        "repo": "domlysz/BlenderGIS",
+        "version": "v2.2.15",
+        "tag": "2215",
+        "source_zip": "https://github.com/domlysz/BlenderGIS/archive/refs/tags/2215.zip",
+        "purpose": "Import real satellite basemaps, DEM elevation rasters, and OpenStreetMap buildings/roads directly into Blender 1:1 metric scenes"
+      }
+    ]
+  },
+  "unreal_engine": {
+    "target_version": "5.5+",
+    "uproject": "unreal/Alterra.uproject",
+    "plugins": [
+      "CesiumForUnreal",
+      "SunPosition",
+      "Water",
+      "PCG",
+      "PCGGeometryScriptInterop",
+      "Landmass",
+      "ControlRig",
+      "IKRig",
+      "HairStrands",
+      "MetaHuman",
+      "PhysicsControl",
+      "ChaosVehiclesPlugin",
+      "ModelingToolsEditorMode"
+    ]
+  },
+  "web_3d": {
+    "manifest": "web/package.json",
+    "packages": {
+      "three": "^0.188.0",
+      "@dimforge/rapier3d-compat": "^0.21.0",
+      "3d-tiles-renderer": "^0.5.5",
+      "three-mesh-bvh": "^0.10.1",
+      "suncalc": "^2.1.4"
+    }
+  },
+  "python_gis": {
+    "venv": "~/.venvs/gamedev",
+    "packages": [
+      "rasterio",
+      "geopandas",
+      "osmnx",
+      "overpy",
+      "mercantile",
+      "astral",
+      "pysolar",
+      "pyproj",
+      "requests"
+    ]
+  }
+}

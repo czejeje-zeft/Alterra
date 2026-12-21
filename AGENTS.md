@@ -39,3 +39,5 @@ Alterra's #1 priority is **hyperrealistic graphics combined with 100% real-world
   - `real-scale-mapping` — 1:1 architectural ratios, 16-bit/float32 eroded heightmaps, GIS `pyproj`, physical sun/sky.
   - `realistic-physics-programming` — SI physics, density/friction/restitution constants, drag, vehicles, unit tests.
   - `multi-engine-game-pipeline` — Godot 4 + UE5 + Web 3D asset conversion, configs, and verification.
+  - `real-world-gis-sandbox` — Google Earth WGS84 geo-anchor (`world/geo_anchor.json`), 6,500 m² parcel + 128 m chunk streaming, GIS/DEM/OSM/3D Tiles plugins, and extensible second-life activities (crafting, gardening, fishing).
+- **Plugins Manifest**: `plugins.manifest.json` + idempotent installer `tools/install_plugins.sh` (Godot `Terrain3D`, `Sky3D`, `LimboAI`, `GUT`, `alterra_core`; Blender `BlenderGIS`; UE5 `Alterra.uproject`; Web 3D `3d-tiles-renderer`, `three-mesh-bvh`, `suncalc`; Python `rasterio`, `geopandas`, `osmnx`, `overpy`, `mercantile`, `astral`, `pysolar`).

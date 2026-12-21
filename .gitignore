@@ -3,6 +3,12 @@
 *.translation
 export_presets.cfg
 
+# Downloaded third-party Godot addons (installed by tools/install_plugins.sh)
+godot/addons/terrain_3d/
+godot/addons/sky_3d/
+godot/addons/limboai/
+godot/addons/gut/
+
 # Unreal Engine 5
 Binaries/
 DerivedDataCache/
