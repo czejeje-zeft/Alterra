@@ -34,7 +34,7 @@ func load_from_json(path: String = "res://../world/geo_anchor.json") -> bool:
 	origin_lat_deg = float(origin.get("latitude", origin_lat_deg))
 	origin_lon_deg = float(origin.get("longitude", origin_lon_deg))
 	origin_elevation_m = float(origin.get("elevation_m", origin_elevation_m))
-	target_area_m2 = float(parcel.get("target_area_m2", target_area_m2))
+	target_area_m2 = float(parcel.get("measured_area_m2", parcel.get("target_area_m2", target_area_m2)))
 	chunk_size_m = float(streaming.get("chunk_size_m", chunk_size_m))
 	configured = bool(data.get("configured", false))
 	return true

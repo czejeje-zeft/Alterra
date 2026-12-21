@@ -1,38 +1,100 @@
 {
-  "schema_version": 1,
-  "configured": false,
-  "notes": "Fill origin.latitude, origin.longitude, origin.elevation_m, and optional parcel_polygon_wgs84 from Google Earth to lock Alterra's 1:1 real-world anchor.",
+  "schema_version": 2,
+  "configured": true,
+  "notes": "Real-world anchor extracted from world/source/plot_land_first.kml (Bintang Mas, Rasau Jaya, Kubu Raya, Kalimantan Barat, Indonesia). Elevation is updated automatically from Copernicus GLO-30 DEM by tools/gis_survey.py.",
   "coordinate_system": {
     "geographic_crs": "EPSG:4326",
+    "utm_epsg": 32749,
+    "utm_zone": "49S",
     "local_unit": "meter",
     "local_scale": 1.0,
     "projection": "auto_utm_centered",
     "earth_gravity_m_s2": 9.80665
   },
   "origin": {
-    "name": "UNCONFIGURED_STARTER_PARCEL",
-    "latitude": -6.2088,
-    "longitude": 106.8456,
-    "elevation_m": 10.0,
-    "timezone": "Asia/Jakarta"
+    "name": "Bintang Mas, Rasau Jaya, Kubu Raya, Kalimantan Barat, Indonesia",
+    "latitude": -0.2721116,
+    "longitude": 109.3026929,
+    "elevation_m": 3.17,
+    "timezone": "Asia/Pontianak"
   },
   "initial_parcel": {
-    "target_area_m2": 6500.0,
-    "default_width_m": 80.6226,
-    "default_depth_m": 80.6226,
-    "parcel_polygon_wgs84": []
+    "kml_source": "world/source/plot_land_first.kml",
+    "kml_name": "plot land first",
+    "measured_area_m2": 64630.31,
+    "measured_area_ha": 6.463,
+    "homestead_focus_area_m2": 6500.0,
+    "target_area_m2": 64630.31,
+    "edge_lengths_m": [
+      379.87,
+      169.42,
+      378.56,
+      171.52
+    ],
+    "perimeter_m": 1099.37,
+    "parcel_polygon_wgs84": [
+      [
+        109.3025280649881,
+        -0.2740001253411543
+      ],
+      [
+        109.3041819122318,
+        -0.2709952708835083
+      ],
+      [
+        109.3028655996193,
+        -0.2702262878564112
+      ],
+      [
+        109.3012012351303,
+        -0.2732116451210163
+      ],
+      [
+        109.3025280649881,
+        -0.2740001253411543
+      ]
+    ],
+    "parcel_polygon_local_m": [
+      [
+        -18.32,
+        -208.84
+      ],
+      [
+        165.74,
+        123.46
+      ],
+      [
+        19.2,
+        208.48
+      ],
+      [
+        -166.04,
+        -121.67
+      ],
+      [
+        -18.32,
+        -208.84
+      ]
+    ]
+  },
+  "macro_context": {
+    "radius_m": 10000.0,
+    "bbox_size_m": 20000.0,
+    "dem_source": "Copernicus GLO-30 COG (S01_00_E109_00)",
+    "imagery_source": "Esri World Imagery",
+    "osm_source": "OpenStreetMap (overpass.openstreetmap.fr)"
   },
   "world_streaming": {
     "chunk_size_m": 128.0,
     "origin_rebase_threshold_m": 2048.0,
     "terrain_heightmap_bit_depth": 32,
-    "recommended_starter_region_m": 256.0,
+    "recommended_starter_region_m": 1024.0,
     "expandable_beyond_km2": true
   },
   "data_sources": {
     "photoreal_3d_tiles": "Google Maps Platform Map Tiles API (via CesiumForUnreal / 3d-tiles-renderer)",
-    "dem_elevation": "Copernicus GLO-30 / SRTM 30m (local GeoTIFF via rasterio)",
-    "vector_features": "OpenStreetMap (buildings, roads, waterways, foliage via osmnx/overpy)",
+    "dem_elevation": "Copernicus GLO-30 COG (S01_00_E109_00 via rasterio /vsicurl/)",
+    "vector_features": "OpenStreetMap (buildings, roads, waterways, landuse via Overpass API)",
     "solar_ephemeris": "Sky3D (Godot) / SunPosition (UE5) / suncalc (Web) / astral+pysolar (Python)"
   }
 }

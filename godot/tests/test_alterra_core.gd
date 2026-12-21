@@ -11,11 +11,12 @@ func test_geo_anchor_round_trip_precision() -> void:
 func test_initial_parcel_and_chunk_streaming() -> void:
 	var anchor := AlterraGeoAnchor.new()
 	assert_true(anchor.load_from_json("res://../world/geo_anchor.json"), "Should load world/geo_anchor.json")
-	assert_almost_eq(anchor.target_area_m2, 6500.0, 0.01)
-	assert_almost_eq(anchor.parcel_square_side_m(), 80.6226, 0.001)
+	assert_true(anchor.configured, "geo_anchor.json should be marked configured")
+	assert_almost_eq(anchor.target_area_m2, 64630.31, 0.5)
+	assert_almost_eq(anchor.parcel_square_side_m(), 254.2249, 0.01)
 	assert_eq(anchor.local_to_chunk(Vector3(0.0, 0.0, 0.0)), Vector2i(0, 0))
 	assert_eq(anchor.local_to_chunk(Vector3(130.0, 0.0, -10.0)), Vector2i(1, -1))
-	assert_eq(anchor.utm_epsg(), 32748, "Jakarta longitude 106.8456 S should map to UTM 48S (EPSG:32748)")
+	assert_eq(anchor.utm_epsg(), 32749, "Bintang Mas (109.3027 E, -0.2721 S) should map to UTM 49S (EPSG:32749)")
 
 func test_activity_registry_extensibility() -> void:
 	var reg := AlterraActivityRegistry.new()

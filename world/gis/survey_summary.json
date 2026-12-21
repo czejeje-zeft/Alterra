@@ -1,0 +1,265 @@
+{
+  "location_name": "Bintang Mas, Rasau Jaya, Kubu Raya, Kalimantan Barat, Indonesia",
+  "parcel": {
+    "kml_name": "plot land first",
+    "centroid_wgs84": {
+      "lat": -0.2721116,
+      "lon": 109.3026929,
+      "dsm_elevation_m": 3.17
+    },
+    "utm_epsg": 32749,
+    "centroid_utm_m": [
+      311106.52,
+      9969910.2
+    ],
+    "area_m2": 64630.31,
+    "area_ha": 6.463,
+    "perimeter_m": 1099.37,
+    "edge_lengths_m": [
+      379.87,
+      169.42,
+      378.56,
+      171.52
+    ]
+  },
+  "dem": {
+    "macro_20km": {
+      "source": "Copernicus GLO-30 COG",
+      "crs": "EPSG:32749",
+      "center_utm_m": [
+        311106.515,
+        9969910.201
+      ],
+      "size_m": 20000.0,
+      "resolution": [
+        1025,
+        1025
+      ],
+      "pixel_spacing_m": 19.5312,
+      "elevation_min_m": 0.0,
+      "elevation_max_m": 317.76,
+      "elevation_mean_m": 8.103,
+      "vertical_scale_m": 317.76,
+      "raw_dtype": "float32",
+      "png_dtype": "uint16"
+    },
+    "parcel_1km": {
+      "source": "Copernicus GLO-30 COG (cubic 1 m/px)",
+      "crs": "EPSG:32749",
+      "center_utm_m": [
+        311106.515,
+        9969910.201
+      ],
+      "size_m": 1024.0,
+      "resolution": [
+        1025,
+        1025
+      ],
+      "pixel_spacing_m": 1.0,
+      "elevation_min_m": -0.616,
+      "elevation_max_m": 14.198,
+      "elevation_mean_m": 2.772,
+      "vertical_scale_m": 14.814,
+      "raw_dtype": "float32",
+      "png_dtype": "uint16"
+    }
+  },
+  "imagery": {
+    "parcel_1km": {
+      "bounds_utm_m": [
+        310594.515,
+        9969398.201,
+        311618.515,
+        9970422.201
+      ],
+      "width_px": 1024,
+      "height_px": 1024,
+      "zoom": 17,
+      "crs": "EPSG:32749",
+      "tile_count": 16
+    },
+    "parcel_close_z18": {
+      "bounds_utm_m": [
+        310860.477,
+        9969621.366,
+        311352.26,
+        9970198.678
+      ],
+      "width_px": 1024,
+      "height_px": 1202,
+      "zoom": 18,
+      "crs": "EPSG:32749",
+      "tile_count": 20
+    },
+    "macro_20km": {
+      "bounds_utm_m": [
+        301106.515,
+        9959910.201,
+        321106.515,
+        9979910.201
+      ],
+      "width_px": 1024,
+      "height_px": 1024,
+      "zoom": 12,
+      "crs": "EPSG:32749",
+      "tile_count": 9
+    }
+  },
+  "osm_10km": {
+    "waterways_count": 1855,
+    "waterway_types": {
+      "ditch": 1825,
+      "river": 10,
+      "drain": 10,
+      "canal": 7,
+      "stream": 2,
+      "water": 1
+    },
+    "nearest_named_waterways": [
+      {
+        "name": "Sungai Kapuas",
+        "type": "river",
+        "distance_m": 614.7,
+        "bearing": "E (102\u00b0)"
+      }
+    ],
+    "roads_count": 1256,
+    "road_types": {
+      "residential": 700,
+      "service": 385,
+      "footway": 66,
+      "track": 33,
+      "tertiary": 32,
+      "unclassified": 30,
+      "secondary": 4,
+      "living_street": 4,
+      "path": 2
+    },
+    "nearest_named_roads": [
+      {
+        "name": "Jalan Damai",
+        "type": "residential",
+        "distance_m": 5915.0,
+        "bearing": "NE (60\u00b0)"
+      },
+      {
+        "name": "Jalan Pendidikan",
+        "type": "residential",
+        "distance_m": 6056.8,
+        "bearing": "NE (60\u00b0)"
+      },
+      {
+        "name": "Rasau Jaya",
+        "type": "service",
+        "distance_m": 6219.0,
+        "bearing": "E (89\u00b0)"
+      },
+      {
+        "name": "Jalan Sido Mulyo",
+        "type": "residential",
+        "distance_m": 6701.1,
+        "bearing": "E (70\u00b0)"
+      }
+    ],
+    "places_count": 9,
+    "nearest_places": [
+      {
+        "name": "Bintang Mas",
+        "place": "village",
+        "distance_km": 1.68,
+        "bearing": "W (283\u00b0)"
+      },
+      {
+        "name": "Pematang Tujuh",
+        "place": "village",
+        "distance_km": 5.47,
+        "bearing": "NW (298\u00b0)"
+      },
+      {
+        "name": "Rasau Jaya Satu",
+        "place": "village",
+        "distance_km": 6.87,
+        "bearing": "E (84\u00b0)"
+      },
+      {
+        "name": "Rasau Jaya Tiga",
+        "place": "village",
+        "distance_km": 6.89,
+        "bearing": "NE (61\u00b0)"
+      },
+      {
+        "name": "Arus Deras",
+        "place": "village",
+        "distance_km": 6.97,
+        "bearing": "W (271\u00b0)"
+      },
+      {
+        "name": "Pinang Luar",
+        "place": "village",
+        "distance_km": 7.19,
+        "bearing": "E (107\u00b0)"
+      },
+      {
+        "name": "Madura",
+        "place": "village",
+        "distance_km": 7.94,
+        "bearing": "W (278\u00b0)"
+      },
+      {
+        "name": "Rasau Jaya Umum",
+        "place": "village",
+        "distance_km": 9.22,
+        "bearing": "NE (67\u00b0)"
+      },
+      {
+        "name": "Pasir Putih",
+        "place": "village",
+        "distance_km": 9.97,
+        "bearing": "W (280\u00b0)"
+      }
+    ],
+    "landuse_natural_count": 3,
+    "landuse_types": {
+      "industrial": 2,
+      "forest": 1
+    }
+  },
+  "solar_ephemeris_2026": {
+    "march_equinox": {
+      "date": "2026-03-20",
+      "sunrise_wib": "05:47:13",
+      "solar_noon_wib": "11:50:22",
+      "sunset_wib": "17:53:23",
+      "day_length_hours": 12.1,
+      "noon_altitude_deg": 89.89,
+      "noon_azimuth_deg": 349.99
+    },
+    "june_solstice": {
+      "date": "2026-06-21",
+      "sunrise_wib": "05:41:31",
+      "solar_noon_wib": "11:44:30",
+      "sunset_wib": "17:47:34",
+      "day_length_hours": 12.1,
+      "noon_altitude_deg": 66.3,
+      "noon_azimuth_deg": 0.01
+    },
+    "september_equinox": {
+      "date": "2026-09-22",
+      "sunrise_wib": "05:32:34",
+      "solar_noon_wib": "11:35:42",
+      "sunset_wib": "17:38:42",
+      "day_length_hours": 12.1,
+      "noon_altitude_deg": 89.41,
+      "noon_azimuth_deg": 357.65
+    },
+    "december_solstice": {
+      "date": "2026-12-21",
+      "sunrise_wib": "05:36:40",
+      "solar_noon_wib": "11:40:37",
+      "sunset_wib": "17:44:45",
+      "day_length_hours": 12.13,
+      "noon_altitude_deg": 66.84,
+      "noon_azimuth_deg": 179.96
+    }
+  }
+}
