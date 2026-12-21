@@ -268,9 +268,43 @@ def add_leaf_cluster(
 
 def finalize_and_export(name: str, bm: bmesh.types.BMesh, mats: list[bpy.types.Material]) -> Path:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Bake wind physics vertex weights: R=trunk/stem bend (0 at roots), G=leaf flutter, B=AO, A=1
+    color_layer = bm.loops.layers.color.get("Color") or bm.loops.layers.color.new("Color")
+    zs = [v.co.z for v in bm.verts]
+    z_max = max(max(zs), 0.5) if zs else 1.0
+    is_log = name == "fallen_meranti_log"
+    is_herb = name in ("pakis_hutan", "rumput_rawa_semak")
+    for f in bm.faces:
+        mat_name = mats[f.material_index].name if f.material_index < len(mats) else ""
+        is_leaf = any(k in mat_name for k in ("Leaf", "Frond", "Fern", "LogFern"))
+        for loop in f.loops:
+            z = max(0.0, loop.vert.co.z)
+            h_norm = min(1.0, z / z_max)
+            bend = 0.0 if is_log else math.pow(h_norm, 1.55)
+            if is_log and is_leaf:
+                flutter = 0.65
+                bend = 0.35
+            elif is_leaf:
+                uv_t = 0.5
+                if bm.loops.layers.uv:
+                    uv_layer = bm.loops.layers.uv.active
+                    if uv_layer:
+                        uv_t = max(0.0, min(1.0, loop[uv_layer].uv.y))
+                flutter = (0.30 + 0.70 * uv_t) if is_herb else (0.40 + 0.60 * uv_t)
+            else:
+                flutter = 0.0
+            ao = 0.42 + 0.58 * h_norm
+            loop[color_layer] = (bend, flutter, ao, 1.0)
+
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
+
+    # Explicitly promote baked wind vertex color attribute so glTF 2.0 emits COLOR_0
+    if len(mesh.color_attributes) > 0:
+        mesh.color_attributes.active_color_index = 0
+        mesh.color_attributes.render_color_index = 0
+        mesh.color_attributes.active_index = 0
 
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
@@ -293,6 +327,7 @@ def finalize_and_export(name: str, bm: bmesh.types.BMesh, mats: list[bpy.types.M
         export_normals=True,
         export_tangents=True,
         export_texcoords=True,
+        export_colors=True,
         export_materials="EXPORT",
     )
     return out_glb
