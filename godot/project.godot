@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Alterra"
+run/main_scene="res://scenes/bintang_mas_wilderness.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [editor_plugins]

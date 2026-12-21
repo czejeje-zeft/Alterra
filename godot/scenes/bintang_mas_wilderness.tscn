@@ -1,0 +1,36 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/wilderness_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/diggable_terrain.gd" id="2_terrain"]
+[ext_resource type="Script" path="res://scripts/wilderness_flora_manager.gd" id="3_flora"]
+
+[sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_eq"]
+rayleigh_coefficient = 2.2
+mie_coefficient = 0.008
+turbidity = 12.0
+
+[sub_resource type="Sky" id="Sky_eq"]
+sky_material = SubResource("PhysicalSkyMaterial_eq")
+
+[sub_resource type="Environment" id="Environment_eq"]
+background_mode = 2
+sky = SubResource("Sky_eq")
+tonemap_mode = 4
+ssao_enabled = true
+
+[node name="BintangMasWilderness" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_eq")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.965926, -0.105004, 0.236264, 0, 0.913545, 0.406737, -0.258819, -0.392877, 0.882418, 0, 120, 0)
+light_energy = 2.4
+shadow_enabled = true
+
+[node name="DiggableTerrain" type="Node3D" parent="."]
+script = ExtResource("2_terrain")
+
+[node name="WildernessFlora" type="Node3D" parent="."]
+script = ExtResource("3_flora")

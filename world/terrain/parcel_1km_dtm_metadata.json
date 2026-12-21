@@ -1,0 +1,24 @@
+{
+  "source": "Bare-earth DTM derived from Copernicus GLO-30 DSM (canopy stripped + peat micro-relief)",
+  "crs": "EPSG:32749",
+  "center_utm_m": [
+    311106.515,
+    9969910.201
+  ],
+  "size_m": 1024.0,
+  "resolution": [
+    1025,
+    1025
+  ],
+  "pixel_spacing_m": 1.0,
+  "elevation_min_m": 0.45,
+  "elevation_max_m": 2.987,
+  "elevation_mean_m": 1.965,
+  "vertical_scale_m": 2.537,
+  "parcel_elevation_min_m": 1.75,
+  "parcel_elevation_max_m": 2.967,
+  "water_table_m": 1.1,
+  "soil_density_kg_m3": 1600.0,
+  "untouched_wilderness": true,
+  "pre_built_structures_in_parcel": 0
+}
