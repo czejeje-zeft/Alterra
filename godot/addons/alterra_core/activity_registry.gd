@@ -77,6 +77,15 @@ func register_defaults() -> void:
 		"uses_homogeneity": true,
 		"physics_mode": "drum_mixing_hydration_sim",
 	})
+	register_activity("tropical_agronomy", {
+		"display_name": "Kalbar Seed Bank & Peat Agronomy",
+		"required_tools": ["watering_can_gembor", "hand_trowel", "pruning_shears", "knapsack_sprayer", "dolomite"],
+		"surface_tags": ["peat", "bedengan", "compost", "polybag"],
+		"uses_real_sun_irradiance": true,
+		"uses_soil_moisture": true,
+		"uses_soil_ph": true,
+		"physics_mode": "peat_ph_moisture_growth_sim",
+	})
 
 func register_activity(id: String, spec: Dictionary) -> void:
 	_activities[id] = spec.duplicate(true)
