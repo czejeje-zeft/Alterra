@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "project": "Alterra",
+  "unit_system": "SI (m, kg, L, kW, kPa, kN, rpm, deg/s)",
+  "machines": {
+    "mini_excavator_3500kg": {
+      "id": "mini_excavator_3500kg",
+      "name": "Mini-Excavator Crawler 3.5 Ton",
+      "mass_kg": 3550.0,
+      "track_length_m": 1.72,
+      "track_width_m": 0.30,
+      "track_contact_area_m2": 1.032,
+      "ground_pressure_kpa": 33.73,
+      "boom_length_m": 2.45,
+      "stick_length_m": 1.35,
+      "bucket_width_m": 0.50,
+      "bucket_capacity_m3": 0.11,
+      "slew_speed_deg_s": 54.0,
+      "engine_power_kw": 18.2,
+      "fuel_type": "diesel",
+      "fuel_tank_l": 42.0,
+      "fuel_burn_l_per_hr": 3.2,
+      "max_dig_depth_m": 3.10
+    },
+    "molen_cor_350l": {
+      "id": "molen_cor_350l",
+      "name": "Molen Cor Beton 350 L (Tigre/Diesel)",
+      "mass_kg": 365.0,
+      "drum_capacity_l": 350.0,
+      "max_batch_m3": 0.24,
+      "drum_rpm": 24.0,
+      "mix_time_optimal_s": 90.0,
+      "engine_power_kw": 5.9,
+      "fuel_type": "diesel",
+      "fuel_tank_l": 5.5,
+      "fuel_burn_l_per_hr": 1.4
+    },
+    "gerobak_arco_90l": {
+      "id": "gerobak_arco_90l",
+      "name": "Gerobak Sorong Arco 90 L",
+      "empty_mass_kg": 16.5,
+      "tray_volume_m3": 0.09,
+      "max_payload_kg": 180.0,
+      "lever_handle_load_factor": 0.34,
+      "wheel_diameter_m": 0.36
+    },
+    "stamper_kodok_90kg": {
+      "id": "stamper_kodok_90kg",
+      "name": "Stamper Kodok / Plate Compactor 90 kg",
+      "mass_kg": 90.0,
+      "plate_length_m": 0.52,
+      "plate_width_m": 0.42,
+      "centrifugal_force_kn": 15.0,
+      "vibration_hz": 92.0,
+      "passes_for_full_compaction": 4,
+      "max_peat_bearing_bonus_kpa": 18.0,
+      "fuel_type": "gasoline",
+      "fuel_tank_l": 3.6,
+      "fuel_burn_l_per_hr": 1.1
+    },
+    "chainsaw_pro_62cc": {
+      "id": "chainsaw_pro_62cc",
+      "name": "Chainsaw Profesional 62 cc",
+      "mass_kg": 6.4,
+      "engine_power_kw": 3.4,
+      "bar_length_m": 0.50,
+      "chain_speed_m_s": 21.5,
+      "fuel_type": "mixed_gasoline_2t",
+      "fuel_tank_l": 0.55,
+      "fuel_burn_l_per_hr": 0.65,
+      "felling_speed_multiplier": 6.0
+    }
+  }
+}
