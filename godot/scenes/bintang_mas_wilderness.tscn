@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/wind_system.gd" id="5_wind"]
 [ext_resource type="Script" path="res://scripts/hydrology_system.gd" id="6_hydro"]
 [ext_resource type="Script" path="res://scripts/explorer_avatar.gd" id="7_avatar"]
+[ext_resource type="Script" path="res://scripts/tool_system.gd" id="8_tools"]
 
 [sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_eq"]
 rayleigh_coefficient = 2.2
@@ -54,6 +55,9 @@ script = ExtResource("6_hydro")
 
 [node name="WildernessFlora" type="Node3D" parent="."]
 script = ExtResource("3_flora")
+
+[node name="ToolSystem" type="Node" parent="."]
+script = ExtResource("8_tools")
 
 [node name="ExplorerAvatar" type="CharacterBody3D" parent="."]
 script = ExtResource("7_avatar")

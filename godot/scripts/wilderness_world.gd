@@ -5,6 +5,7 @@ extends Node3D
 @onready var terrain: AlterraDiggableTerrain = $DiggableTerrain
 @onready var hydrology: AlterraHydrologySystem = $HydrologySystem
 @onready var flora: AlterraWildernessFloraManager = $WildernessFlora
+@onready var tools: AlterraToolSystem = $ToolSystem
 @onready var avatar: AlterraExplorerAvatar = $ExplorerAvatar
 @onready var sun_light: DirectionalLight3D = $SunLight
 @onready var world_env: WorldEnvironment = $WorldEnvironment
@@ -16,8 +17,7 @@ func _ready() -> void:
 	flora.load_manifest()
 	wind.bind_weather(weather)
 	hydrology.initialize(terrain, weather)
-	avatar.bind_world(flora, hydrology, weather)
-	# Spawn human explorer safely on natural dry ground near parcel origin
+	avatar.bind_world(flora, hydrology, weather, terrain, tools, self)
 	avatar.global_position = Vector3(-42.0, terrain.sample_height(-42.0, 48.0) + 0.1, 48.0)
 
 func _process(_delta: float) -> void:
