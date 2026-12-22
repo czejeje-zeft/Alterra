@@ -49,6 +49,9 @@ tmp/
 world/cache/
 world/terrain/*.raw
 
+# CC0 Poly Haven photogrammetry download cache (reproduced by tools/fetch_polyhaven_photoreal.py)
+assets/photogrammetry_cache/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

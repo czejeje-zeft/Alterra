@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alterra — Bintang Mas, Kalbar (Three.js WebGPU + Rapier3D)</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #app {
+        width: 100%; height: 100%; overflow: hidden;
+        background: #0d1511; color: #eef3ef;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        user-select: none;
+      }
+      canvas { display: block; width: 100%; height: 100%; }
+      #loading-overlay {
+        position: fixed; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; background: radial-gradient(circle at 50% 42%, #18271f 0%, #0a110d 75%);
+        transition: opacity 0.45s ease;
+      }
+      #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+      .load-title { font-size: 28px; font-weight: 700; letter-spacing: 0.16em; color: #d8eadc; }
+      .load-sub { font-size: 13px; color: #8fb199; letter-spacing: 0.04em; }
+      .load-bar {
+        width: 300px; height: 4px; background: rgba(255,255,255,0.12);
+        border-radius: 99px; overflow: hidden;
+      }
+      .load-fill {
+        height: 100%; width: 6%; background: linear-gradient(90deg, #4db87a, #97e3b3);
+        transition: width 0.25s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="loading-overlay">
+      <div class="load-title">ALTERRA</div>
+      <div class="load-sub" id="load-status">Initializing WebGPU &amp; Rapier3D SI Physics…</div>
+      <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

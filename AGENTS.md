@@ -23,12 +23,12 @@ Alterra's #1 priority is **hyperrealistic graphics combined with 100% real-world
 
 ## 3. Multi-Engine Matrix
 
-| Target | Up | Forward | Unit | Normal Map | Physics Engine |
-| --- | --- | --- | --- | --- | --- |
-| **Blender 4** | `+Z` | `-Y` | `1 m` | OpenGL (`+Y`) | Cycles / Rigid Body |
-| **Godot 4.8** | `+Y` | `-Z` | `1 m` | OpenGL (`+Y`) | Jolt Physics |
-| **Unreal Engine 5** | `+Z` | `+X` | `1 cm` | DirectX (`-Y`) | Chaos Physics |
-| **Web 3D (Three.js)** | `+Y` | `-Z` | `1 m` | OpenGL (`+Y`) | Rapier3D (WASM) |
+| Target | Role | Up | Forward | Unit | Normal Map | Physics Engine |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Web 3D (Three.js `0.188` + WebGPU / TSL)** | **Primary Lightweight Photorealistic Runtime** | `+Y` | `-Z` | `1 m` | OpenGL (`+Y`) | Rapier3D WASM (`120 Hz`) |
+| **Blender 4.2.23 LTS** | Asset Authoring, LODs & Cycles QA | `+Z` | `-Y` | `1 m` | OpenGL (`+Y`) | Cycles / Rigid Body |
+| **Godot 4.8** | Headless SI Physics CI (`GUT` `36/36`) | `+Y` | `-Z` | `1 m` | OpenGL (`+Y`) | Jolt Physics |
+| **Unreal Engine 5** | Optional Desktop Target (`Lumen/Nanite`) | `+Z` | `+X` | `1 cm` | DirectX (`-Y`) | Chaos Physics |
 
 ## 4. Available Toolchain & Skills
 
