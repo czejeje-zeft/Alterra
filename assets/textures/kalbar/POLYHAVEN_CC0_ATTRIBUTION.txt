@@ -40,3 +40,26 @@ Photogrammetry 3D Models (2K glTF):
   - seeding_tray_01 (https://polyhaven.com/a/seeding_tray_01)
   - compost_bag_02 (https://polyhaven.com/a/compost_bag_02)
   - wooden_crate_01 (https://polyhaven.com/a/wooden_crate_01)
+
+# Wave 2 CC0 Poly Haven Assets
+# Models (https://polyhaven.com/models, CC0 1.0):
+  - cement_bag
+  - compost_bags
+  - Barrel_02
+  - metal_jerrycan_green
+  - portable_generator
+  - planter_box_03
+  - wooden_bucket_01
+  - sledgehammer_01
+  - tree_stump_01
+  - wooden_ladder
+# PBR Texture Sets (https://polyhaven.com/textures, CC0 1.0):
+  - rusty_painted_metal
+  - metal_plate_02
+  - rubberized_track
+  - rust_coarse_01
+  - red_bricks_04
+  - concrete_block_wall_02
+  - brown_planks_07
+  - plywood
+  - brown_leather

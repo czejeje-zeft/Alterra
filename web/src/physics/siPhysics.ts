@@ -47,6 +47,16 @@ export class SiPhysicsWorld {
     return body;
   }
 
+  addStaticBoxCollider(x: number, yBase: number, z: number, hx: number, hy: number, hz: number): any {
+    const body = this.world.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, yBase + hy, z)
+    );
+    const col = RAPIER.ColliderDesc.cuboid(Math.max(0.05, hx), Math.max(0.05, hy), Math.max(0.05, hz));
+    col.setFriction(0.75);
+    this.world.createCollider(col, body);
+    return body;
+  }
+
   removeRigidBody(body: any): void {
     if (body) {
       this.world.removeRigidBody(body);

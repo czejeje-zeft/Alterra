@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { SiPhysicsWorld } from '../physics/siPhysics';
 import type { DiggableTerrain } from '../world/diggableTerrain';
 
-export type ActiveTool = 'explore' | 'parang' | 'cangkul';
+export type ActiveTool = 'explore' | 'parang' | 'cangkul' | 'excavator' | 'kebun' | 'pancing';
 
 export class ExplorerController {
   root: any = null;
@@ -53,6 +53,9 @@ export class ExplorerController {
       if (k === '1') this.activeTool = 'explore';
       if (k === '2') this.activeTool = 'parang';
       if (k === '3') this.activeTool = 'cangkul';
+      if (k === '4') this.activeTool = 'excavator';
+      if (k === '5') this.activeTool = 'kebun';
+      if (k === '6') this.activeTool = 'pancing';
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
   }
@@ -67,10 +70,10 @@ export class ExplorerController {
     this.currentAnim = name;
   }
 
-  triggerToolAction(kind: 'parang' | 'cangkul'): void {
+  triggerToolAction(kind: ActiveTool): void {
     this.activeTool = kind;
     this.actionLockTimer = 0.85;
-    this.playAnim(kind === 'parang' ? 'Tool_Swing_Parang' : 'Tool_Dig_Lift', 0.14);
+    this.playAnim(kind === 'parang' || kind === 'pancing' ? 'Tool_Swing_Parang' : 'Tool_Dig_Lift', 0.14);
   }
 
   update(dt: number, camera: any, physics: SiPhysicsWorld, terrain: DiggableTerrain): void {
