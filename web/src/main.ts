@@ -5,8 +5,10 @@ import { DiggableTerrain } from './world/diggableTerrain';
 import { PeatWaterSurface } from './world/peatWater';
 import { KalbarFloraManager } from './world/kalbarFlora';
 import { WeatherClock } from './world/weatherClock';
+import { SiteConstructionSandbox } from './world/siteSandbox';
+import { FarmAndAquacultureSandbox } from './world/farmSandbox';
 import { ExplorerController } from './player/explorerController';
-import { AlterraHud } from './ui/hud';
+import { AlterraHud, type CameraPreset } from './ui/hud';
 
 const setLoading = (msg: string, pct: number) => {
   const s = document.getElementById('load-status');
@@ -42,17 +44,35 @@ async function boot() {
   const player = new ExplorerController();
   await player.load(ctx.scene, terrain, physics);
 
+  // Wave 2 lazy-loaded sandboxes (ZERO pre-built structures on initial boot!)
+  const siteSandbox = new SiteConstructionSandbox();
+  const farmSandbox = new FarmAndAquacultureSandbox();
+
   const controls = new OrbitControls(ctx.camera, ctx.renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.49;
-  controls.minDistance = 1.8;
+  controls.minDistance = 1.6;
   controls.maxDistance = 42.0;
 
-  let cameraMode: 'explorer' | 'forest' | 'parit' = 'explorer';
+  let cameraMode: CameraPreset = 'explorer';
   let paritDug = false;
 
-  const setPreset = (preset: 'explorer' | 'forest' | 'parit') => {
+  const ensureParitDug = async () => {
+    if (!paritDug) {
+      // Excavate an authentic 36 m S-shaped Kalbar drainage parit exposing Borneo groundwater!
+      for (let z = -10; z >= -46; z -= 2.5) {
+        const cx = 8.0 + Math.sin(z * 0.14) * 2.2;
+        terrain.excavate(cx, z, 6.2, 2.15);
+        flora.sinkAroundParit(cx, z, 5.2);
+      }
+      physics.updateTerrainHeightfield(terrain.heights, terrain.res, terrain.sizeM);
+      paritDug = true;
+    }
+    await farmSandbox.deployParitAquaculture(8.0, -24.0, ctx.scene, terrain);
+  };
+
+  const setPreset = async (preset: CameraPreset) => {
     cameraMode = preset;
     if (preset === 'explorer') {
       const py = terrain.sampleHeight(player.position.x, player.position.z);
@@ -63,28 +83,50 @@ async function boot() {
       controls.target.set(-1.6, fy + 2.6, -24.0);
       ctx.camera.position.set(0.0, fy + 2.05, -2.2);
     } else if (preset === 'parit') {
-      if (!paritDug) {
-        // Excavate an authentic 36 m S-shaped Kalbar drainage parit exposing Borneo groundwater!
-        for (let z = -10; z >= -46; z -= 2.5) {
-          const cx = 8.0 + Math.sin(z * 0.14) * 2.2;
-          terrain.excavate(cx, z, 6.2, 2.15);
-          flora.sinkAroundParit(cx, z, 5.2);
-        }
-        physics.updateTerrainHeightfield(terrain.heights, terrain.res, terrain.sizeM);
-        paritDug = true;
-      }
-      controls.target.set(8.2, 1.05, -25.0);
-      ctx.camera.position.set(7.6, 3.6, -6.5);
+      await ensureParitDug();
+      controls.target.set(8.2, 1.05, -24.0);
+      ctx.camera.position.set(6.4, 3.25, -8.5);
+    } else if (preset === 'konstruksi') {
+      const sx = -13.5;
+      const sz = -10.5;
+      await siteSandbox.deploySite(sx, sz, ctx.scene, terrain, flora, physics);
+      const sy = terrain.sampleHeight(sx, sz);
+      controls.target.set(sx + 0.1, sy + 1.05, sz - 0.8);
+      ctx.camera.position.set(sx + 6.8, sy + 3.4, sz + 7.2);
+    } else if (preset === 'ternak') {
+      const fx = 19.6;
+      const fz = -20.0;
+      await ensureParitDug();
+      await farmSandbox.deployFarm(fx, fz, ctx.scene, terrain, flora, physics);
+      const fy = terrain.sampleHeight(fx, fz);
+      controls.target.set(fx, fy + 0.72, fz + 0.6);
+      ctx.camera.position.set(fx + 5.8, fy + 2.75, fz + 8.4);
     }
     controls.update();
   };
 
-  const performAction = () => {
+  const performAction = async () => {
     const fx = player.position.x + Math.sin(player.facingYaw) * 2.2;
     const fz = player.position.z + Math.cos(player.facingYaw) * 2.2;
     if (player.activeTool === 'parang') {
       player.triggerToolAction('parang');
       flora.clearNearest(fx, fz, 4.5);
+    } else if (player.activeTool === 'cangkul') {
+      player.triggerToolAction('cangkul');
+      terrain.excavate(fx, fz, 4.5, 0.72);
+      physics.updateTerrainHeightfield(terrain.heights, terrain.res, terrain.sizeM);
+    } else if (player.activeTool === 'excavator') {
+      player.triggerToolAction('excavator');
+      await siteSandbox.deploySite(-13.5, -10.5, ctx.scene, terrain, flora, physics);
+      siteSandbox.operateAction(player.position.x, player.position.z, player.facingYaw, terrain, physics);
+    } else if (player.activeTool === 'kebun') {
+      player.triggerToolAction('kebun');
+      await farmSandbox.deployFarm(19.6, -20.0, ctx.scene, terrain, flora, physics);
+      farmSandbox.applyDolomiteLiming(12.0);
+    } else if (player.activeTool === 'pancing') {
+      player.triggerToolAction('pancing');
+      await ensureParitDug();
+      farmSandbox.castFishingLine(player.position.x, player.position.y, player.position.z, player.facingYaw, terrain.waterTableM);
     } else {
       player.triggerToolAction('cangkul');
       terrain.excavate(fx, fz, 4.5, 0.72);
@@ -93,18 +135,18 @@ async function boot() {
   };
 
   window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 'e') performAction();
+    if (e.key.toLowerCase() === 'e') void performAction();
   });
 
   const hud = new AlterraHud(app, ctx.backendName, flora.totalManifestCount, {
     onToolChange: (t) => { player.activeTool = t; },
-    onAction: performAction,
+    onAction: () => { void performAction(); },
     onTimeScale: (s) => { weather.timeScale = s; },
     onWeatherMode: (m) => { weather.weatherMode = m; },
-    onCameraPreset: setPreset,
+    onCameraPreset: (p) => { void setPreset(p); },
   });
 
-  setPreset('explorer');
+  await setPreset('explorer');
   setLoading('Ready', 100);
   document.getElementById('loading-overlay')?.classList.add('hidden');
   (window as any).__alterraReady = true;
@@ -129,8 +171,10 @@ async function boot() {
 
     physics.step(dt);
     player.update(dt, ctx.camera, physics, terrain);
+    siteSandbox.update(dt);
+    farmSandbox.update(dt, terrain);
     if (cameraMode === 'explorer') {
-      controls.target.set(player.position.x, player.position.y + 1.18, player.position.z);
+      controls.target.set(player.position.x, player.position.y + 1.15, player.position.z);
     }
     controls.update();
 
@@ -156,6 +200,9 @@ async function boot() {
         weather.weatherLabel,
         terrain.getTotalExcavatedKg(),
         flora.totalTimberKg,
+        siteSandbox.totalConcreteKg,
+        farmSandbox.soilPh,
+        farmSandbox.totalFishCaught,
         player.activeTool
       );
     }

@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "recipes": [
+    {
+      "id": "mill_meranti_planks",
+      "name": "Belah Papan Meranti 2×20×400 cm",
+      "category": "milling",
+      "required_tool": "saw",
+      "inputs": {"log_meranti": 1.0},
+      "outputs": {"plank_meranti_2x20x400": 14.0, "sawdust_kg": 54.64},
+      "conserves_mass": true
+    },
+    {
+      "id": "mill_meranti_beams",
+      "name": "Belah Balok Meranti 8×12×400 cm",
+      "category": "milling",
+      "required_tool": "saw",
+      "inputs": {"log_meranti": 1.0},
+      "outputs": {"beam_meranti_8x12x400": 6.0, "sawdust_kg": 50.52},
+      "conserves_mass": true
+    },
+    {
+      "id": "mill_ulin_posts",
+      "name": "Belah Tiang Ulin 10×10×400 cm",
+      "category": "milling",
+      "required_tool": "saw",
+      "inputs": {"log_ulin": 1.0},
+      "outputs": {"post_ulin_10x10x400": 5.0, "sawdust_kg": 57.0},
+      "conserves_mass": true
+    },
+    {
+      "id": "shape_cerucuk_nibung",
+      "name": "Runcingkan Tiang Cerucuk Nibung 4 m",
+      "category": "milling",
+      "required_tool": "parang",
+      "inputs": {"stem_nibung": 1.0},
+      "outputs": {"cerucuk_pile_nibung": 1.0, "sawdust_kg": 2.91},
+      "conserves_mass": true
+    },
+    {
+      "id": "mix_spesi_1_4",
+      "name": "Adukan Spesi Pasangan Bata (1:4)",
+      "category": "masonry",
+      "required_tool": "trowel",
+      "inputs": {"cement_portland_50kg": 1.0, "sand_kapuas_m3": 0.14},
+      "outputs": {"concrete_wet_m3": 0.13},
+      "conserves_mass": false
+    },
+    {
+      "id": "mix_concrete_k225_1_2_3",
+      "name": "Beton Cor K-225 (1:2:3 + Air w/c 0.50)",
+      "category": "concrete",
+      "required_tool": "molen_or_cangkul",
+      "inputs": {"cement_portland_50kg": 2.0, "sand_kapuas_m3": 0.14, "gravel_split_m3": 0.21},
+      "outputs": {"concrete_wet_m3": 0.26},
+      "water_kg": 50.0,
+      "target_fc_28d_mpa": 18.68,
+      "conserves_mass": false
+    },
+    {
+      "id": "assemble_rebar_sloof",
+      "name": "Rakit Tulangan Sloof 2 m (4×Ø10 + Begel Ø8)",
+      "category": "rebar",
+      "required_tool": "hand",
+      "inputs": {"rebar_ulir_d10_12m": 0.67, "rebar_ulir_d8_12m": 0.85, "tie_wire_bendrat_kg": 0.35},
+      "outputs": {"sloof_rebar_cage_2m": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "assemble_bekisting_sloof",
+      "name": "Pasang Bekisting Sloof 20×25×200 cm",
+      "category": "formwork",
+      "required_tool": "hammer",
+      "inputs": {"plywood_bekisting_12mm": 0.65, "rafter_kaso_5x7x400": 1.0, "nails_assorted_kg": 0.30},
+      "outputs": {"formwork_sloof_2m": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_cerucuk_cluster",
+      "name": "Pancang Klaster Cerucuk Gambut (4 Batang)",
+      "category": "foundation",
+      "required_tool": "hammer",
+      "inputs": {"cerucuk_pile_nibung": 4.0},
+      "outputs": {"cerucuk_cluster_4": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_footing_batu_kali",
+      "name": "Pondasi Batu Kali 1 m Lari",
+      "category": "foundation",
+      "required_tool": "trowel",
+      "inputs": {"stone_batu_kali_m3": 0.36, "cement_portland_50kg": 1.2, "sand_kapuas_m3": 0.16},
+      "outputs": {"footing_batu_kali_1m": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "pour_sloof_beton",
+      "name": "Cor Sloof Beton Bertulang 2 m (0.10 m³)",
+      "category": "foundation",
+      "required_tool": "trowel",
+      "inputs": {"concrete_wet_m3": 0.10, "sloof_rebar_cage_2m": 1.0, "formwork_sloof_2m": 1.0},
+      "outputs": {"sloof_cured_2m": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_wall_bata_1m2",
+      "name": "Dinding Bata Merah 1 m² (70 Buah)",
+      "category": "wall",
+      "required_tool": "trowel",
+      "inputs": {"brick_bata_merah": 70.0, "cement_portland_50kg": 0.23, "sand_kapuas_m3": 0.043},
+      "outputs": {"wall_bata_1m2": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_wall_batako_1m2",
+      "name": "Dinding Batako Berlubang 1 m² (12.5 Buah)",
+      "category": "wall",
+      "required_tool": "trowel",
+      "inputs": {"block_batako": 12.5, "cement_portland_50kg": 0.20, "sand_kapuas_m3": 0.036},
+      "outputs": {"wall_batako_1m2": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_wall_plank_1m2",
+      "name": "Dinding Papan Meranti 1 m²",
+      "category": "wall",
+      "required_tool": "hammer",
+      "inputs": {"plank_meranti_2x20x400": 1.35, "rafter_kaso_5x7x400": 0.50, "nails_assorted_kg": 0.12},
+      "outputs": {"wall_plank_1m2": 1.0},
+      "conserves_mass": false
+    },
+    {
+      "id": "build_roof_spandek_1m2",
+      "name": "Atap Spandek Zincalume 1 m²",
+      "category": "roof",
+      "required_tool": "hammer",
+      "inputs": {"roof_spandek_zinc": 0.36, "batten_reng_2x3x400": 0.55, "nails_assorted_kg": 0.08},
+      "outputs": {"roof_spandek_1m2": 1.0},
+      "conserves_mass": false
+    }
+  ]
+}
