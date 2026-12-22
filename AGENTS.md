@@ -19,7 +19,7 @@ Alterra's #1 priority is **hyperrealistic graphics combined with 100% real-world
   - Never use pure black `#000000` or pure white `#FFFFFF` albedo.
   - Color spaces: `Base Color` / `Emission` in `sRGB`; `Normal`, `Roughness`, `Metallic`, `AO`, `ORM`, `Height` in `Non-Color`.
   - Channel packing: `ORM` = `R: AO`, `G: Roughness`, `B: Metallic`.
-- **Mandatory QA**: export `.glb` and render Cycles CPU studio QA via `.agents/skills/hyperreal-3d-modeling/scripts/studio_qa.py` (`use_denoising = False` on Ubuntu 24.04 builds lacking OpenImageDenoiser), validate with `gltf-transform inspect` and `trimesh`, and visually inspect renders.
+- **Mandatory QA**: export `.glb` and render Cycles CPU studio QA via **Blender 4.2.23 LTS** (`use_denoising = True`, `denoiser = 'OPENIMAGEDENOISE'`, `AgX` view transform; use **MPFB2 v2.0.18** for realistic anatomical human characters — never primitive cylinder mannequins!), validate with `gltf-transform inspect` and `trimesh`/`pygltflib`, and visually inspect every render.
 
 ## 3. Multi-Engine Matrix
 
