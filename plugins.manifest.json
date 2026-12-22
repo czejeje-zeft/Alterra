@@ -42,7 +42,7 @@
     ]
   },
   "blender": {
-    "engine_version": "4.0.2",
+    "engine_version": "4.2.23 LTS",
     "addons": [
       {
         "name": "BlenderGIS",
@@ -51,6 +51,28 @@
         "tag": "2215",
         "source_zip": "https://github.com/domlysz/BlenderGIS/archive/refs/tags/2215.zip",
         "purpose": "Import real satellite basemaps, DEM elevation rasters, and OpenStreetMap buildings/roads directly into Blender 1:1 metric scenes"
+      },
+      {
+        "name": "MPFB2",
+        "repo": "makehumancommunity/mpfb2",
+        "version": "v2.0.18",
+        "source_tar": "https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz",
+        "asset_packs": [
+          "makehuman_system_assets_cc0",
+          "skins02_cc0",
+          "eyebrows01_cc0",
+          "eyelashes01_cc0",
+          "hair01_cc0",
+          "hair02_ccby",
+          "hair03_ccby",
+          "shirts01_cc0",
+          "shirts03_ccby",
+          "pants01_cc0",
+          "pants02_ccby",
+          "shoes01_cc0",
+          "shoes03_ccby"
+        ],
+        "purpose": "Anatomical human character generation (53-bone game_engine skeleton, 10 articulated fingers, high-poly eyes, hair cards, fitted PBR garments) inside Blender 4.2 LTS"
       }
     ]
   },

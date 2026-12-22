@@ -80,6 +80,24 @@ else
   echo "[skip] Blender addon BlenderGIS already installed."
 fi
 
+BLENDER_ADDONS_42="${HOME}/.config/blender/4.2/scripts/addons"
+BLENDER_EXT_42="${HOME}/.config/blender/4.2/extensions/user_default"
+mkdir -p "${BLENDER_ADDONS_42}" "${BLENDER_EXT_42}"
+if [ ! -d "${BLENDER_ADDONS_42}/BlenderGIS" ] && [ -d "${BLENDER_ADDONS}/BlenderGIS" ]; then
+  cp -a "${BLENDER_ADDONS}/BlenderGIS" "${BLENDER_ADDONS_42}/BlenderGIS"
+fi
+if [ ! -f "${BLENDER_EXT_42}/mpfb/__init__.py" ]; then
+  echo "[install] Blender 4.2 extension MPFB2 (v2.0.18)..."
+  TMP_DIR="$(mktemp -d)"
+  download_file "https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz" "${TMP_DIR}/mpfb2.tar.gz"
+  tar -xzf "${TMP_DIR}/mpfb2.tar.gz" -C "${TMP_DIR}"
+  rm -rf "${BLENDER_EXT_42}/mpfb"
+  cp -a "${TMP_DIR}/mpfb2-2.0.18/src/mpfb" "${BLENDER_EXT_42}/mpfb"
+  rm -rf "${TMP_DIR}"
+else
+  echo "[skip] Blender 4.2 extension MPFB2 already installed."
+fi
+
 # 3. Python GIS & solar ephemeris packages inside ~/.venvs/gamedev
 if [ -x "${VENV_DIR}/bin/python" ]; then
   if ! "${VENV_DIR}/bin/python" -c "import rasterio, geopandas, osmnx, overpy, mercantile, astral, pysolar, requests" >/dev/null 2>&1; then
