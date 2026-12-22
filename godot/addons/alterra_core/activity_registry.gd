@@ -35,6 +35,30 @@ func register_defaults() -> void:
 		"uses_hydrodynamic_drag": true,
 		"physics_mode": "catenary_line_buoyancy",
 	})
+	register_activity("sawmill_carpentry", {
+		"display_name": "Timber Milling & Carpentry",
+		"required_tools": ["hand_saw", "claw_hammer", "spirit_level", "parang"],
+		"surface_tags": ["wood", "meranti", "ulin", "nibung"],
+		"uses_real_mass": true,
+		"conserves_sawdust_mass": true,
+		"physics_mode": "mass_conserved_milling",
+	})
+	register_activity("masonry_concrete", {
+		"display_name": "Masonry & Concrete Chemistry",
+		"required_tools": ["mason_trowel", "cangkul", "spirit_level", "bekisting"],
+		"surface_tags": ["cement", "sand", "gravel", "brick", "batako", "water_fresh"],
+		"uses_real_mass": true,
+		"uses_abrams_law": true,
+		"physics_mode": "hydration_curing_sim",
+	})
+	register_activity("structural_engineering", {
+		"display_name": "Peat Foundations & Structural Load",
+		"required_tools": ["cerucuk", "rebar", "formwork", "spirit_level"],
+		"surface_tags": ["peat", "soil", "concrete", "steel"],
+		"uses_real_mass": true,
+		"uses_structural_load": true,
+		"physics_mode": "peat_bearing_friction_pile",
+	})
 
 func register_activity(id: String, spec: Dictionary) -> void:
 	_activities[id] = spec.duplicate(true)
