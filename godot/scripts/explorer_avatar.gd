@@ -32,6 +32,7 @@ var carried_mass_kg: float = 0.0
 var stamina_j: float = 12000.0
 var max_stamina_j: float = 12000.0
 var third_person: bool = false
+var motion_controller: AlterraAvatarMotionController
 
 var _col: CollisionShape3D
 
@@ -40,6 +41,11 @@ func _ready() -> void:
 	collision_mask = 1
 	floor_max_angle = deg_to_rad(35.0)
 	floor_snap_length = 0.25
+
+	if motion_controller == null:
+		motion_controller = AlterraAvatarMotionController.new()
+		motion_controller.name = "MotionController"
+		add_child(motion_controller)
 
 	if _col == null:
 		_col = CollisionShape3D.new()
@@ -152,6 +158,9 @@ func move_step(dir_xz: Vector3, speed_m_s: float, delta: float) -> void:
 	if carried_log != null and is_instance_valid(carried_log):
 		carried_log.global_position = global_position + Vector3(0.28, 1.48, 0.0)
 
+	if motion_controller != null:
+		motion_controller.update_motion(velocity, -global_transform.basis.z, carried_mass_kg, MAX_CARRY_MASS_KG, delta)
+
 	if DisplayServer.get_name() != "headless":
 		RenderingServer.global_shader_parameter_set("alterra_avatar_pos", global_position)
 
@@ -194,6 +203,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E, KEY_F:
 				if tool_system:
 					tool_system.use_primary(global_position, -global_transform.basis.z, terrain, flora_manager, hydrology, world_root)
+					if motion_controller != null:
+						if tool_system.active_tool == AlterraToolSystem.ToolType.CANGKUL:
+							motion_controller.trigger_action(AlterraAvatarMotionController.ANIM_DIG_LIFT, 1.35)
+						else:
+							motion_controller.trigger_action(AlterraAvatarMotionController.ANIM_SWING_PARANG, 0.95)
 			KEY_G:
 				if carried_log != null:
 					drop_carried_log()
