@@ -1,0 +1,42 @@
+Alterra — Poly Haven CC0 Photogrammetry Assets Attribution
+=========================================================
+License: CC0 1.0 Universal (Public Domain) — https://polyhaven.com/license
+
+HDRIs (2K EXR):
+  - rainforest_trail (https://polyhaven.com/a/rainforest_trail)
+  - farmland_overcast (https://polyhaven.com/a/farmland_overcast)
+  - brown_photostudio_02 (https://polyhaven.com/a/brown_photostudio_02)
+
+Scanned PBR Textures (2K):
+  - brown_mud_leaves_01 (https://polyhaven.com/a/brown_mud_leaves_01)
+  - forest_ground_05 (https://polyhaven.com/a/forest_ground_05)
+  - excavated_soil_wall (https://polyhaven.com/a/excavated_soil_wall)
+  - brown_mud_03 (https://polyhaven.com/a/brown_mud_03)
+  - cotton_jersey (https://polyhaven.com/a/cotton_jersey)
+  - denim_fabric_03 (https://polyhaven.com/a/denim_fabric_03)
+  - fabric_leather_01 (https://polyhaven.com/a/fabric_leather_01)
+  - wood_planks_dirt (https://polyhaven.com/a/wood_planks_dirt)
+
+Photogrammetry 3D Models (2K glTF):
+  - island_tree_01 (https://polyhaven.com/a/island_tree_01)
+  - island_tree_02 (https://polyhaven.com/a/island_tree_02)
+  - tree_small_02 (https://polyhaven.com/a/tree_small_02)
+  - jacaranda_tree (https://polyhaven.com/a/jacaranda_tree)
+  - dead_tree_trunk_02 (https://polyhaven.com/a/dead_tree_trunk_02)
+  - fern_02 (https://polyhaven.com/a/fern_02)
+  - shrub_01 (https://polyhaven.com/a/shrub_01)
+  - anthurium_botany_01 (https://polyhaven.com/a/anthurium_botany_01)
+  - calathea_orbifolia_01 (https://polyhaven.com/a/calathea_orbifolia_01)
+  - grass_medium_02 (https://polyhaven.com/a/grass_medium_02)
+  - bark_debris_01 (https://polyhaven.com/a/bark_debris_01)
+  - root_cluster_01 (https://polyhaven.com/a/root_cluster_01)
+  - rock_moss_set_01 (https://polyhaven.com/a/rock_moss_set_01)
+  - wooden_axe_03 (https://polyhaven.com/a/wooden_axe_03)
+  - handsaw_wood (https://polyhaven.com/a/handsaw_wood)
+  - cross_pein_hammer (https://polyhaven.com/a/cross_pein_hammer)
+  - trowel_01 (https://polyhaven.com/a/trowel_01)
+  - rusted_spade_01 (https://polyhaven.com/a/rusted_spade_01)
+  - watering_can_metal_01 (https://polyhaven.com/a/watering_can_metal_01)
+  - seeding_tray_01 (https://polyhaven.com/a/seeding_tray_01)
+  - compost_bag_02 (https://polyhaven.com/a/compost_bag_02)
+  - wooden_crate_01 (https://polyhaven.com/a/wooden_crate_01)

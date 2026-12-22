@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "verify:plugins": "node scripts/verify_plugins.mjs"
+    "verify:plugins": "node scripts/verify_plugins.mjs",
+    "verify:physics": "node scripts/verify_physics_web.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

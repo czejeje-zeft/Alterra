@@ -60,9 +60,10 @@ void fragment() {
 	ALPHA = tex.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
 	AO = clamp(orm.r * mix(0.65, 1.0, COLOR.b), 0.25, 1.0);
-	ROUGHNESS = clamp(mix(orm.g, 0.16, alterra_rain_wetness * 0.8), 0.10, 0.92);
+	ROUGHNESS = clamp(mix(orm.g, 0.14, alterra_rain_wetness * 0.85), 0.08, 0.92);
+	SPECULAR = mix(0.45, 0.72, alterra_rain_wetness);
 	METALLIC = 0.0;
-	BACKLIGHT = alb * 0.28; // Subtle sunlit tropical leaf translucency
+	BACKLIGHT = alb * 0.38; // Physical backlit equatorial leaf translucency
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = 0.75;
+	NORMAL_MAP_DEPTH = 0.95;
 }
