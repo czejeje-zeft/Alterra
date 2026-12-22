@@ -59,6 +59,24 @@ func register_defaults() -> void:
 		"uses_structural_load": true,
 		"physics_mode": "peat_bearing_friction_pile",
 	})
+	register_activity("heavy_earthworks", {
+		"display_name": "Heavy Machinery & Trench Excavation",
+		"required_tools": ["mini_excavator", "stamper_kodok", "gerobak_arco", "chainsaw"],
+		"surface_tags": ["peat", "soil", "timber_mat"],
+		"uses_real_mass": true,
+		"uses_ground_pressure": true,
+		"uses_fuel_burn": true,
+		"physics_mode": "hydraulic_arm_and_peat_pressure",
+	})
+	register_activity("mechanized_concreting", {
+		"display_name": "Mechanized Concrete Mixing (Molen 350L)",
+		"required_tools": ["molen_cor_350l", "gerobak_arco", "bekisting", "mason_trowel"],
+		"surface_tags": ["cement", "sand", "gravel", "water_fresh"],
+		"uses_real_mass": true,
+		"uses_abrams_law": true,
+		"uses_homogeneity": true,
+		"physics_mode": "drum_mixing_hydration_sim",
+	})
 
 func register_activity(id: String, spec: Dictionary) -> void:
 	_activities[id] = spec.duplicate(true)
