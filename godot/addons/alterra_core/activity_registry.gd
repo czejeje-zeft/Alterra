@@ -86,6 +86,24 @@ func register_defaults() -> void:
 		"uses_soil_ph": true,
 		"physics_mode": "peat_ph_moisture_growth_sim",
 	})
+	register_activity("livestock_husbandry", {
+		"display_name": "Kalbar Livestock Husbandry (LimboAI)",
+		"required_tools": ["feed_trough", "water_trough", "pellet_sack"],
+		"surface_tags": ["soil", "grass", "shelter", "water_fresh"],
+		"uses_real_mass": true,
+		"uses_limboai_bt": true,
+		"closes_compost_loop": true,
+		"physics_mode": "bt_metabolism_compost_sim",
+	})
+	register_activity("aquaculture_pond", {
+		"display_name": "Parit Aquaculture Pond Farming",
+		"required_tools": ["pellet_sack", "dolomite", "fishing_rod"],
+		"surface_tags": ["water_fresh", "peat_pond"],
+		"uses_buoyancy": true,
+		"uses_water_ph": true,
+		"uses_fcr_biomass": true,
+		"physics_mode": "fcr_do_ph_pond_sim",
+	})
 
 func register_activity(id: String, spec: Dictionary) -> void:
 	_activities[id] = spec.duplicate(true)
