@@ -124,3 +124,32 @@ func test_foot_ik_adapts_to_dug_bank_slope() -> void:
 	var ik := avatar.compute_foot_ik_offsets()
 	assert_ne(float(ik["left_foot_offset_y"]), float(ik["right_foot_offset_y"]), "Left & right foot IK offsets must differ on sloped dug bank")
 	assert_gt(float(ik["slope_deg"]), 5.0, "Slope under avatar on dug parit edge must exceed 5 deg")
+
+func test_fluid_mocap_motion_blending_and_stride_sync() -> void:
+	var mc := AlterraAvatarMotionController.new()
+	add_child_autofree(mc)
+	assert_eq(mc.current_state, AlterraAvatarMotionController.ANIM_IDLE)
+
+	# Transition from Idle -> Walk smoothly (not an instant snap!)
+	mc.update_motion(Vector3(0.0, 0.0, -1.8), Vector3(0.0, 0.0, -1.0), 0.0, 65.0, 0.05)
+	assert_eq(mc.current_state, AlterraAvatarMotionController.ANIM_WALK)
+	assert_gt(mc.blend_weight, 0.0, "Blend weight must advance smoothly on transition")
+	assert_lt(mc.blend_weight, 1.0, "Blend weight must crossfade over 0.22s, never instant snap")
+	assert_gt(mc.playback_speed, 1.15, "Walk playback rate must sync faster than ref 1.45 m/s at 1.8 m/s")
+
+	# Transition to Jog & verify turn lean + respiratory breathing advance
+	var breath0 := mc.breath_phase
+	mc.update_motion(Vector3(1.2, 0.0, -3.6), Vector3(0.32, 0.0, -0.95).normalized(), 20.0, 65.0, 0.12)
+	assert_eq(mc.current_state, AlterraAvatarMotionController.ANIM_JOG)
+	assert_ne(mc.breath_phase, breath0, "Breathing phase must advance dynamically")
+	assert_gt(absf(mc.lean_roll_deg), 0.1, "Turning while jogging must produce damped roll banking")
+	assert_gt(mc.lean_pitch_deg, 1.0, "Carrying load while moving must lean torso forward")
+
+	# Trigger Parang swing action clip cleanly
+	mc.trigger_action(AlterraAvatarMotionController.ANIM_SWING_PARANG, 0.90)
+	assert_eq(mc.current_state, AlterraAvatarMotionController.ANIM_SWING_PARANG)
+	assert_almost_eq(mc.blend_weight, 0.0, 0.001, "New tool action must start crossfade from 0")
+
+	# Confirm GLB asset exists on disk
+	assert_true(FileAccess.file_exists("res://../assets/exports/glb/avatar/alterra_avatar_175cm.glb"), "Animated avatar GLB must exist")
+
